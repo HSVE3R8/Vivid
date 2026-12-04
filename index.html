@@ -3,607 +3,270 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vybe Network - Desktop Deck</title>
-    <script src="https://unpkg.com"></script>
-    <style>
-        :root {
-            --bg-dark: #09070f;
-            --panel-bg: rgba(255, 255, 255, 0.03);
-            --panel-border: rgba(255, 255, 255, 0.08);
-            --accent-primary: #8b5cf6;
-            --accent-hover: #a78bfa;
-            --accent-video: #10b981;
-            --accent-phone: #3b82f6;
-            --text-main: #f3f4f6;
-            --text-muted: #9ca3af;
+    <title>ConnectApp - Live Chat & Video</title>
+    <script src="https://tailwindcss.com"></script>
+    <!-- Include Firebase App and Realtime Database SDKs -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans h-screen flex flex-col justify-between overflow-hidden">
+
+    <!-- LOGIN SCREEN -->
+    <div id="auth-screen" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-50">
+        <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl max-w-md w-full border border-slate-700">
+            <h1 class="text-3xl font-bold text-center text-indigo-400 mb-2">ConnectApp</h1>
+            <p class="text-center text-slate-400 text-sm mb-6">Create an account or sign in</p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Your Unique Username</label>
+                    <input type="text" id="username-input" placeholder="e.g., alex123" class="w-full px-4 py-3 rounded-lg bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <button onclick="loginUser()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-lg transition-all">
+                    Sign In / Register
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between shadow-md">
+        <h2 class="text-xl font-bold tracking-tight flex items-center gap-2">
+            <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span> Network Active
+        </h2>
+        <div class="bg-slate-900 px-4 py-1.5 rounded-full border border-slate-700 text-sm">
+            User: <span id="current-user-display" class="font-bold text-indigo-400">None</span>
+        </div>
+    </header>
+
+    <div class="flex-1 flex overflow-hidden">
+        <!-- SIDEBAR -->
+        <aside class="w-80 bg-slate-800/50 border-r border-slate-700 p-4 flex flex-col space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Find a Friend</label>
+                <div class="flex space-x-2">
+                    <input type="text" id="friend-id-input" placeholder="Enter friend's username" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-indigo-500">
+                    <button onclick="startChat()" class="bg-indigo-600 hover:bg-indigo-500 px-4 rounded-lg font-bold transition text-sm">Chat</button>
+                </div>
+            </div>
+            
+            <div class="flex-1">
+                <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Active Target</span>
+                <div id="active-friend-item" class="p-3 bg-indigo-600/20 border border-indigo-500/30 rounded-xl hidden flex items-center justify-between">
+                    <span id="active-friend-name" class="font-medium text-slate-200">None</span>
+                    <button onclick="initiateCall()" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        📹 Video Call
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CHAT INTERFACE & VIDEO FEEDS -->
+        <main class="flex-1 flex flex-col bg-slate-900 relative">
+            
+            <!-- VIDEO CALL LAYOUT -->
+            <div id="video-grid" class="absolute inset-0 bg-black/95 z-40 hidden flex-col p-4 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+                    <div class="relative bg-slate-800 rounded-xl overflow-hidden border border-slate-700">
+                        <video id="local-video" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
+                        <span class="absolute bottom-3 left-3 bg-black/60 px-3 py-1 rounded text-xs">Your Camera</span>
+                    </div>
+                    <div class="relative bg-slate-800 rounded-xl overflow-hidden border border-slate-700">
+                        <video id="remote-video" autoplay playsinline class="w-full h-full object-cover"></video>
+                        <span class="absolute bottom-3 left-3 bg-black/60 px-3 py-1 rounded text-xs">Remote Feed</span>
+                    </div>
+                </div>
+                <div class="flex justify-center pb-2">
+                    <button onclick="hangUp()" class="bg-red-600 hover:bg-red-500 px-8 py-3 rounded-full font-bold shadow-lg transition">
+                        End Call
+                    </button>
+                </div>
+            </div>
+
+            <!-- CHATBOX -->
+            <div id="messages-box" class="flex-1 p-6 overflow-y-auto space-y-4">
+                <div class="text-center text-slate-500 text-sm mt-10">Search a friend's exact username to load chat history.</div>
+            </div>
+
+            <!-- INPUT FIELD -->
+            <footer class="p-4 bg-slate-800/40 border-t border-slate-700">
+                <div class="flex space-x-3">
+                    <input type="text" id="message-input" placeholder="Type a message..." disabled class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:outline-none focus:border-indigo-500 disabled:opacity-40">
+                    <button onclick="sendChatMessage()" id="send-btn" disabled class="bg-indigo-600 hover:bg-indigo-500 font-bold px-6 rounded-xl disabled:opacity-40">Send</button>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // TODO: Replace with your actual Firebase project config keys from your Firebase console
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_https://firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_https://firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_https://appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let myUsername = "";
+        let targetFriend = "";
+        let localStream = null;
+        let peerConnection = null;
+        let chatRoomRef = null;
+
+        const iceServers = { iceServers: [{ urls: 'stun:https://google.com' }] };
+
+        function loginUser() {
+            const rawInput = document.getElementById('username-input').value.trim();
+            if (!rawInput) return alert("Enter a username.");
+            
+            myUsername = rawInput.toLowerCase().replace(/[^a-z0-9]/g, ""); // clean string
+            document.getElementById('current-user-display').innerText = myUsername;
+            document.getElementById('auth-screen').classList.add('hidden');
+
+            // Mark user online
+            db.ref(`users/${myUsername}`).set({ online: true, lastSeen: Date.now() });
+            
+            // Listen for incoming call requests dynamically targeting you
+            listenForIncomingCalls();
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        function startChat() {
+            const friendInput = document.getElementById('friend-id-input').value.trim().toLowerCase();
+            if (!friendInput || friendInput === myUsername) return alert("Enter a valid companion name.");
+
+            // Verify if target user actually registered/exists
+            db.ref(`users/${friendInput}`).once('value', snapshot => {
+                if(!snapshot.exists()) {
+                    alert("User not found! Tell your friend to log in first.");
+                    return;
+                }
+                
+                targetFriend = friendInput;
+                document.getElementById('active-friend-name').innerText = targetFriend;
+                document.getElementById('active-friend-item').classList.remove('hidden');
+                document.getElementById('message-input').removeAttribute('disabled');
+                document.getElementById('send-btn').removeAttribute('disabled');
+
+                // Generate a unique uniform chatroom key matching alphabet rankings
+                const roomID = [myUsername, targetFriend].sort().join("_to_");
+                chatRoomRef = db.ref(`chats/${roomID}`);
+
+                // Load and sync real-time chat text logs
+                chatRoomRef.off();
+                document.getElementById('messages-box').innerHTML = "";
+                chatRoomRef.on('child_added', snapshot => {
+                    const data = snapshot.val();
+                    appendMessageDisplay(data.sender, data.text);
+                });
+            });
         }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            overflow: hidden;
+        function sendChatMessage() {
+            const input = document.getElementById('message-input');
+            const messageText = input.value.trim();
+            if (!messageText || !chatRoomRef) return;
+
+            chatRoomRef.push({
+                sender: myUsername,
+                text: messageText,
+                timestamp: Date.now()
+            });
+            input.value = "";
         }
 
-        /* --- AUTHENTICATION DIALOG CARDS --- */
-        #auth-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, #0d0a1b 0%, #060409 100%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            transition: opacity 0.4s ease;
-        }
-
-        .auth-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--panel-border);
-            padding: 40px;
-            border-radius: 24px;
-            width: 400px;
-            backdrop-filter: blur(20px);
-            text-align: center;
-        }
-
-        .auth-card h2 {
-            font-size: 28px;
-            margin-bottom: 8px;
-            background: linear-gradient(to right, #fff, #a78bfa);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .auth-card p {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
-
-        .input-group {
-            margin-bottom: 20px;
-            text-align: left;
-        }
-
-        .input-group label {
-            display: block;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 14px 16px;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid var(--panel-border);
-            border-radius: 12px;
-            color: white;
-            font-size: 15px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .input-group input:focus {
-            border-color: var(--accent-primary);
-        }
-
-        .auth-btn {
-            width: 100%;
-            padding: 14px;
-            background: var(--accent-primary);
-            border: none;
-            border-radius: 12px;
-            color: white;
-            font-weight: 600;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-top: 10px;
-        }
-
-        .auth-btn:hover { background: var(--accent-hover); }
-
-        .auth-toggle-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: var(--accent-hover);
-            font-size: 14px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        .auth-toggle-link:hover { text-decoration: underline; }
-
-        /* --- APPLICATION PLATFORM FRAMES --- */
-        #app-layout {
-            display: flex;
-            width: 100vw;
-            height: 100vh;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.5s ease;
-        }
-
-        .sidebar {
-            width: 320px;
-            background: rgba(255, 255, 255, 0.01);
-            border-right: 1px solid var(--panel-border);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .brand-header {
-            padding: 24px;
-            border-bottom: 1px solid var(--panel-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .brand-header h1 {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-
-        .user-header-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .user-tag {
-            font-size: 12px;
-            background: rgba(139, 92, 246, 0.15);
-            color: var(--accent-hover);
-            padding: 4px 8px;
-            border-radius: 20px;
-            border: 1px solid rgba(139, 92, 246, 0.3);
-        }
-
-        .logout-icon-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-        }
-        .logout-icon-btn:hover { color: #ef4444; }
-
-        .add-friend-box {
-            padding: 16px 24px;
-            border-bottom: 1px solid var(--panel-border);
-        }
-
-        .search-wrapper {
-            display: flex;
-            gap: 8px;
-        }
-
-        .search-wrapper input {
-            flex: 1;
-            padding: 10px 14px;
-            background: rgba(0,0,0,0.2);
-            border: 1px solid var(--panel-border);
-            border-radius: 10px;
-            color: white;
-            font-size: 13px;
-            outline: none;
-        }
-
-        .search-wrapper input:focus { border-color: var(--accent-primary); }
-
-        .add-friend-btn {
-            background: var(--panel-bg);
-            border: 1px solid var(--panel-border);
-            color: white;
-            padding: 0 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .add-friend-btn:hover { background: rgba(255,255,255,0.1); }
-
-        .contacts-feed {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-        }
-
-        .contact-item {
-            display: flex;
-            align-items: center;
-            padding: 12px;
-            border-radius: 14px;
-            cursor: pointer;
-            transition: background 0.2s;
-            margin-bottom: 4px;
-            border: 1px solid transparent;
-        }
-
-        .contact-item:hover, .contact-item.active {
-            background: var(--panel-bg);
-            border-color: var(--panel-border);
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #2a2440;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            color: var(--accent-hover);
-            margin-right: 12px;
-            position: relative;
-        }
-
-        .online-status {
-            position: absolute;
-            bottom: 0; right: 0;
-            width: 10px; height: 10px;
-            background: var(--accent-video);
-            border: 2px solid var(--bg-dark);
-            border-radius: 50%;
-        }
-
-        .contact-details h4 { font-size: 14px; font-weight: 600; }
-        .contact-details p { font-size: 12px; color: var(--text-muted); }
-
-        /* Main Messaging Control Panel */
-        .main-deck {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: linear-gradient(180deg, rgba(15,12,27,0.5) 0%, rgba(6,4,9,0.5) 100%);
-        }
-
-        .deck-header {
-            padding: 20px 32px;
-            border-bottom: 1px solid var(--panel-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .active-user-meta h2 { font-size: 18px; font-weight: 600; }
-        .active-user-meta p { font-size: 13px; color: var(--text-muted); }
-
-        .call-actions { display: flex; gap: 12px; }
-
-        .call-btn {
-            padding: 10px 18px;
-            border-radius: 12px;
-            border: 1px solid var(--panel-border);
-            background: var(--panel-bg);
-            color: white;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-
-        .call-btn.video:hover { border-color: var(--accent-video); color: var(--accent-video); }
-        .call-btn.audio:hover { border-color: var(--accent-phone); color: var(--accent-phone); }
-
-        /* Dynamic Messaging Log Windows */
-        .chat-history-viewport {
-            flex: 1;
-            overflow-y: auto;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .msg-bubble {
-            max-width: 60%;
-            padding: 12px 16px;
-            border-radius: 16px;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .msg-bubble.sent {
-            background: var(--accent-primary);
-            align-self: flex-end;
-            border-bottom-right-radius: 4px;
-        }
-
-        .msg-bubble.received {
-            background: var(--panel-bg);
-            border: 1px solid var(--panel-border);
-            align-self: flex-start;
-            border-bottom-left-radius: 4px;
-        }
-
-        .chat-input-bar {
-            padding: 24px 32px;
-            border-top: 1px solid var(--panel-border);
-        }
-
-        .input-container-form {
-            display: flex;
-            gap: 12px;
-        }
-
-        .input-container-form input {
-            flex: 1;
-            padding: 14px 20px;
-background: rgba(0,0,0,0.2);
-border: 1px solid var(--panel-border);
-border-radius: 14px;
-color: white;
-font-size: 14px;
-outline: none;
+        function appendMessageDisplay(sender, text) {
+            const box = document.getElementById('messages-box');
+            const isMe = sender === myUsername;
+            const msgRow = document.createElement('div');
+            msgRow.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+            msgRow.innerHTML = `
+${isMe ? 'You' : sender}
+${text}
+`;
+box.appendChild(msgRow);
+box.scrollTop = box.scrollHeight;
 }
-.input-container-form input:focus { border-color: var(--accent-primary); }
-.send-btn {
-background: var(--accent-primary);
-border: none;
-padding: 0 24px;
-border-radius: 14px;
-color: white;
-cursor: pointer;
-font-weight: 600;
+/* WebRTC VIDEO CALL ENGINE LOGIC */
+async function setupMedia() {
+localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+document.getElementById('local-video').srcObject = localStream;
+document.getElementById('video-grid').classList.remove('hidden');
 }
-.send-btn:hover { background: var(--accent-hover); }
-/* --- INTEGRATED SIGNAL HUD DIAL OVERLAYS --- */
-#call-overlay {
-position: fixed;
-top: 0; left: 0; width: 100vw; height: 100vh;
-background: rgba(6, 4, 9, 0.95);
-backdrop-filter: blur(30px);
-z-index: 2000;
-display: flex;
-flex-direction: column;
-justify-content: center;
-align-items: center;
-opacity: 0;
-pointer-events: none;
-transition: opacity 0.3s ease;
-}
-#call-overlay.active {
-opacity: 1;
-pointer-events: all;
-}
-.call-hud-avatar {
-width: 120px;
-height: 120px;
-border-radius: 50%;
-background: var(--panel-bg);
-border: 2px dashed var(--accent-primary);
-display: flex;
-justify-content: center;
-align-items: center;
-font-size: 36px;
-font-weight: bold;
-color: white;
-margin-bottom: 24px;
-animation: pulseWave 2s infinite;
-}
-@keyframes pulseWave {
-0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
-70% { box-shadow: 0 0 0 30px rgba(139, 92, 246, 0); }
-100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
-}
-.call-hud-name { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
-.call-hud-status { font-size: 16px; color: var(--accent-video); margin-bottom: 60px; letter-spacing: 0.5px; }
-.hangup-btn {
-width: 64px; height: 64px;
-background: #ef4444;
-border: none; border-radius: 50%;
-color: white; font-size: 28px;
-display: flex; justify-content: center; align-items: center;
-cursor: pointer; transition: transform 0.2s;
-}
-.hangup-btn:hover { transform: scale(1.1); background: #dc2626; }
-
-
-??
-Friend Name
-DIALING...
-
-Vybe.
-
-@user
-
-
-
-
-Select or Add a Friend
-Ready to connect
- Voice Call
- FaceTime
-
-Send
-
-
-
-let currentActiveUser = "Jordan Hayes";
-let localUserHandle = "";
-let isLoginMode = false;
-let callTimerReference = null;
-let networkContacts = [
-{ name: "Jordan Hayes", status: "Active Now", initial: "JH" },
-{ name: "Alex Morgan", status: "Away", initial: "AM" }
-];
-window.onload = function() {
-const savedUser = localStorage.getItem('vybe_user');
-if(savedUser) {
-localUserHandle = savedUser;
-bootAppLayout();
-} else {
-renderAuthCard();
-}
-loadStoredNetworkState();
-renderNetworkContacts();
-loadTargetChatLogs();
+async function initiateCall() {
+await setupMedia();
+peerConnection = new RTCPeerConnection(iceServers);
+localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+peerConnection.ontrack = event => {
+document.getElementById('remote-video').srcObject = event.streams[0];
 };
-function renderAuthCard() {
-const container = document.getElementById('auth-card-content');
-if (isLoginMode) {
-container.innerHTML = `
-Welcome Back
-Log into your existing Vybe Account
-Your Username
-Log In
-Don't have an account? Sign Up
-; } else { container.innerHTML = 
-Create Account
-Enter your profile details to join Vybe Deck
-Choose Username
-Create Account
-Already have an account? Log In
-`;
+const signalRef = db.ref(calls/${targetFriend});
+peerConnection.onicecandidate = event => {
+if (event.candidate) {
+signalRef.child('candidates').push(event.candidate.toJSON());
 }
+};
+const offer = await peerConnection.createOffer();
+await peerConnection.setLocalDescription(offer);
+await signalRef.set({
+offer: { type: offer.type, sdp: offer.sdp },
+caller: myUsername
+});
+// Wait for friend to accept and return their signaling answer
+signalRef.child('answer').on('value', async snapshot => {
+if (snapshot.exists() && peerConnection.signalingState === "have-local-offer") {
+const answer = snapshot.val();
+await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
 }
-function toggleAuthMode() {
-isLoginMode = !isLoginMode;
-renderAuthCard();
+});
 }
-function handleAuthSubmit() {
-const input = document.getElementById('username-input').value.trim();
-if(!input) return alert("Please specify a valid username.");
-let registeredUsers = JSON.parse(localStorage.getItem('vybe_registered_directory')) || [];
-if (isLoginMode) {
-if (!registeredUsers.includes(input)) {
-if(!confirm("Username not found in directory. Access anyway?")) return;
+function listenForIncomingCalls() {
+const myCallRef = db.ref(calls/${myUsername});
+myCallRef.on('value', async snapshot => {
+const data = snapshot.val();
+if (data && data.offer && !peerConnection) {
+if (confirm(Incoming video call from ${data.caller}. Answer?)) {
+await setupMedia();
+targetFriend = data.caller;
+peerConnection = new RTCPeerConnection(iceServers);
+localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+peerConnection.ontrack = event => {
+document.getElementById('remote-video').srcObject = event.streams[0];
+};
+peerConnection.onicecandidate = event => {
+if (event.candidate) {
+db.ref(calls/${myUsername}/candidates).push(event.candidate.toJSON());
 }
+};
+await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+const answer = await peerConnection.createAnswer();
+await peerConnection.setLocalDescription(answer);
+await myCallRef.child('answer').set({ type: answer.type, sdp: answer.sdp });
+// Synchronize network relay connection paths
+db.ref(calls/${targetFriend}/candidates).on('child_added', snapshot => {
+const candidate = new RTCIceCandidate(snapshot.val());
+peerConnection.addIceCandidate(candidate);
+});
 } else {
-if(!registeredUsers.includes(input)) {
-registeredUsers.push(input);
-localStorage.setItem('vybe_registered_directory', JSON.stringify(registeredUsers));
+hangUp();
 }
 }
-localUserHandle = input;
-localStorage.setItem('vybe_user', input);
-bootAppLayout();
-}
-function bootAppLayout() {
-document.getElementById('auth-screen').style.opacity = '0';
-setTimeout(() => document.getElementById('auth-screen').style.display = 'none', 400);
-document.getElementById('profile-identity').innerText = '@' + localUserHandle;
-document.getElementById('app-layout').style.opacity = '1';
-document.getElementById('app-layout').style.pointerEvents = 'all';
-}
-function triggerAccountSignout() {
-localStorage.removeItem('vybe_user');
-location.reload();
-}
-function renderNetworkContacts() {
-const target = document.getElementById('contacts-target');
-if(!target) return;
-target.innerHTML = '';
-networkContacts.forEach(contact => {
-const isSelected = contact.name === currentActiveUser ? 'active' : '';
-target.innerHTML += `
-
-${contact.initial}
-
-${contact.name}
-${contact.status}
-`;
 });
 }
-function addNewFriend() {
-const field = document.getElementById('friend-input');
-const name = field.value.trim();
-if(!name) return;
-const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0,2);
-networkContacts.push({ name: name, status: "Active Now", initial: initials || "??" });
-saveNetworkState();
-renderNetworkContacts();
-switchActiveChat(name, "Active Now");
-field.value = '';
+function hangUp() {
+document.getElementById('video-grid').classList.add('hidden');
+if (peerConnection) {
+peerConnection.close();
+peerConnection = null;
 }
-function switchActiveChat(targetName, targetStatus) {
-currentActiveUser = targetName;
-document.getElementById('current-chat-title').innerText = targetName;
-document.getElementById('current-chat-status').innerText = targetStatus;
-renderNetworkContacts();
-loadTargetChatLogs();
+if (localStream) {
+localStream.getTracks().forEach(track => track.stop());
+localStream = null;
 }
-function broadcastMessage() {
-const field = document.getElementById('chat-message-field');
-const txt = field.value.trim();
-if(!txt) return;
-const storageKey = vybe_chat_${currentActiveUser};
-let historicalLogs = JSON.parse(localStorage.getItem(storageKey)) || [];
-historicalLogs.push({ sender: 'me', text: txt });
-localStorage.setItem(storageKey, JSON.stringify(historicalLogs));
-field.value = '';
-loadTargetChatLogs();
-}
-function loadTargetChatLogs() {
-const viewport = document.getElementById('chat-viewport');
-if(!viewport) return;
-const storageKey = vybe_chat_${currentActiveUser};
-let logs = JSON.parse(localStorage.getItem(storageKey)) || [];
-if(logs.length === 0) {
-logs = [{ sender: 'them', text: Hey! This is the start of your secure chat history with ${currentActiveUser}. }];
-}
-viewport.innerHTML = '';
-logs.forEach(msg => {
-const identityClass = msg.sender === 'me' ? 'sent' : 'received';
-viewport.innerHTML += ${msg.text}</div>;
-});
-viewport.scrollTop = viewport.scrollHeight;
-}
-function triggerOutboundCall(type) {
-const overlay = document.getElementById('call-overlay');
-const nameLabel = document.getElementById('call-name-label');
-const statusLabel = document.getElementById('call-status-label');
-const avatarLabel = document.getElementById('call-avatar-label');
-const matchedContact = networkContacts.find(c => c.name === currentActiveUser) || { initial: "??" };
-nameLabel.innerText = currentActiveUser;
-avatarLabel.innerText = matchedContact.initial;
-statusLabel.innerText = type === 'video' ? 'CONNECTING FACETIME...' : 'DIALING AUDIO STREAM...';
-overlay.classList.add('active');
-callTimerReference = setTimeout(() => {
-statusLabel.innerText = "CONNECTED • 00:01";
-let seconds = 1;
-clearInterval(callTimerReference);
-callTimerReference = setInterval(() => {
-seconds++;
-let mins = Math.floor(seconds / 60).toString().padStart(2, '0');
-let secs = (seconds % 60).toString().padStart(2, '0');
-statusLabel.innerText = CONNECTED • ${mins}:${secs};
-}, 1000);
-}, 2500);
-}
-function terminateActiveCall() {
-clearTimeout(callTimerReference);
-clearInterval(callTimerReference);
-document.getElementById('call-overlay').classList.remove('active');
-}
-function handleKeyPress(e) {
-if(e.key === 'Enter') broadcastMessage();
-}
-function saveNetworkState() {
-localStorage.setItem('vybe_contacts', JSON.stringify(networkContacts));
-}
-function loadStoredNetworkState() {
-const stored = localStorage.getItem('vybe_contacts');
-if(stored) networkContacts = JSON.parse(stored);
+db.ref(calls/${myUsername}).remove();
+if (targetFriend) db.ref(calls/${targetFriend}).remove();
 }
