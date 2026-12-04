@@ -3,135 +3,399 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connect - Matrix Workspace</title>
+    <title>Connect - Modern Call & Text Matrix</title>
     <script src="https://tailwindcss.com"></script>
     <script src="https://gstatic.com"></script>
     <script src="https://gstatic.com"></script>
     <link rel="stylesheet" href="https://rsms.me">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Inter', sans-serif; background-color: #060913; }
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        .page-view { display: none; width: 100vw; height: 100vh; overflow: hidden; position: absolute; inset: 0; }
+        .page-view.active-page { display: flex; }
     </style>
 </head>
-<body class="bg-[#090c15] text-slate-100 h-screen w-screen flex overflow-hidden antialiased select-none">
+<body class="text-slate-100 antialiased select-none overflow-hidden w-screen h-screen relative">
 
-    <!-- AUTH SCREEN -->
-    <div id="auth-screen" class="fixed inset-0 bg-[#06080f] z-50 flex items-center justify-center transition-all duration-300">
-        <div class="bg-[#0f1322] border border-slate-900 p-8 rounded-3xl shadow-2xl max-w-sm w-full mx-4">
-            <div class="flex flex-col items-center mb-6 text-center">
-                <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-indigo-600/30 mb-3">💬</div>
-                <h1 class="text-2xl font-black tracking-tight text-slate-100">Welcome Back</h1>
-                <p class="text-slate-400 text-xs mt-1">Enter your globally unique handle to synchronize your grid.</p>
+    <!-- PAGE 1: THE START / SPLASH LANDING PAGE -->
+    <div id="page-start" class="page-view active-page flex-col items-center justify-center bg-gradient-to-b from-[#0a0f1d] to-[#05070f] px-6 text-center">
+        <div class="max-w-md w-full space-y-8 animate-fade-in">
+            <div class="flex flex-col items-center">
+                <div class="w-16 h-16 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-2xl flex items-center justify-center text-2xl shadow-xl shadow-indigo-600/30 mb-4">
+                    🌐
+                </div>
+                <h1 class="text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-100 via-indigo-200 to-indigo-400">
+                    Connect Workspace
+                </h1>
+                <p class="text-slate-400 text-sm mt-2 max-w-xs mx-auto leading-relaxed">
+                    Experience dynamic text matrixing and high-fidelity real-time audio/video loops.
+                </p>
             </div>
-            <div class="space-y-4">
-                <input type="text" id="username-input" placeholder="Username (alphanumeric)" class="w-full px-4 py-3 rounded-xl bg-[#06080f] border border-slate-800 text-sm focus:outline-none focus:border-indigo-500 font-medium">
-                <button onclick="loginUser()" class="w-full bg-indigo-600 hover:bg-indigo-500 font-semibold py-3 rounded-xl transition active:scale-[0.98] text-sm">Launch Portal</button>
+
+            <!-- Authentic Login / Account Portal Card -->
+            <div class="bg-[#0f1424] border border-slate-800/80 p-6 rounded-3xl shadow-2xl space-y-4">
+                <div class="text-left">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Identify Account Handle</label>
+                    <input type="text" id="username-input" placeholder="Enter alphanumeric tag..." class="w-full px-4 py-3 rounded-xl bg-[#060811] border border-slate-800 text-sm focus:outline-none focus:border-indigo-500 font-medium transition">
+                </div>
+                <button onclick="loginUserAndRoute()" class="w-full bg-indigo-600 hover:bg-indigo-500 font-bold py-3.5 rounded-xl transition active:scale-[0.98] text-sm tracking-wide shadow-lg shadow-indigo-600/20">
+                    Get Started &rarr;
+                </button>
+            </div>
+            
+            <div class="text-slate-600 text-[11px] font-medium">
+                Protected via WebRTC End-to-End P2P Protocol Paths.
             </div>
         </div>
     </div>
 
-    <!-- MAIN DISCORD-STYLE CONTAINER -->
-    <div class="flex-1 flex h-full w-full overflow-hidden">
+
+    <!-- PAGE 2: THE COMMUNICATIONS DASHBOARD HUB (TEXTING, DISCORD SOCIAL WORKSPACE) -->
+    <div id="page-hub" class="page-view overflow-hidden">
         
-        <!-- SIDEBAR TIER 1: GLOBAL NAVIGATION UTILITIES (Discord Guild Column) -->
-        <nav class="w-[72px] bg-[#06080f] flex flex-col items-center py-4 space-y-3 border-r border-slate-950/40">
-            <button onclick="showPanel('home')" class="w-12 h-12 rounded-3xl bg-indigo-600/10 hover:bg-indigo-600 text-indigo-400 hover:text-white flex items-center justify-center text-lg font-bold transition-all duration-200 hover:rounded-2xl group relative">
-                🏠
-                <span class="absolute left-20 bg-slate-950 text-[10px] px-2 py-1 rounded hidden group-hover:block font-bold tracking-wider z-50 border border-slate-800">HOME</span>
+        <!-- SIDEBAR TIER 1: CHANNELS & MATRIX APPS -->
+        <nav class="w-[76px] bg-[#05070e] flex flex-col items-center py-4 space-y-3 border-r border-slate-950/50 shrink-0">
+            <button onclick="routeHubTab('dashboard')" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-600/20 transition-all group relative">
+                👥
+                <span class="absolute left-20 bg-slate-950 text-[10px] px-2 py-1 rounded hidden group-hover:block font-bold tracking-wider z-50 border border-slate-800">DASHBOARD</span>
             </button>
-            <div class="w-8 h-[2px] bg-slate-900 rounded"></div>
-            <div id="dm-list-icons" class="flex flex-col space-y-3 w-full items-center">
-                <!-- Live structural DM circles inject here dynamically -->
+            <div class="w-8 h-[1px] bg-slate-900 rounded"></div>
+            <div id="dm-avatar-bubbles" class="flex flex-col space-y-3 w-full items-center overflow-y-auto">
+                <!-- Direct Message Profile Icons Inject Here -->
             </div>
         </nav>
 
-        <!-- SIDEBAR TIER 2: CHANNELS & FRIENDS LIST LOGS -->
-        <aside class="w-60 bg-[#0b0f19] flex flex-col border-r border-slate-950/60">
+        <!-- SIDEBAR TIER 2: CHAT ROSTER & PROFILE CONTROLS -->
+        <aside class="w-60 bg-[#0a0e1a] flex flex-col border-r border-slate-950/40 shrink-0">
             <div class="p-4 border-b border-slate-950/40 flex items-center justify-between">
                 <span class="text-xs font-black tracking-widest text-slate-400 uppercase">Connect App</span>
-                <span class="text-[10px] bg-indigo-950 text-indigo-400 border border-indigo-900 px-2 py-0.5 rounded-md font-bold" id="my-tag">...</span>
+                <span class="text-[10px] bg-indigo-950 text-indigo-400 border border-indigo-900 px-2 py-0.5 rounded-md font-bold" id="my-tag">@tag</span>
             </div>
             
+            <!-- DM Channels Directory Listing -->
             <div class="flex-1 overflow-y-auto p-2 space-y-1">
-                <button onclick="showPanel('home')" class="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-900/60 hover:text-slate-200 font-medium text-xs transition">
+                <button onclick="routeHubTab('dashboard')" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-900/60 font-medium text-xs transition">
                     <span>👥</span> <span>Friends Dashboard</span>
                 </button>
                 
-                <div class="pt-4 px-3">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2">Direct Messages</span>
+                <div class="pt-4 px-3 flex items-center justify-between">
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Direct Messages</span>
                 </div>
-                <div id="sidebar-dm-channels" class="space-y-0.5">
-                    <!-- Text list channels inject here -->
-                    <div class="text-[11px] text-slate-600 px-3 py-2 italic font-medium">No open sessions</div>
+                <div id="sidebar-text-channels" class="space-y-0.5">
+                    <!-- Text channels list rendering -->
                 </div>
+            </div>
+
+            <!-- Foot Profile Deck -->
+            <div class="p-3 bg-[#070a13] border-t border-slate-950/40 flex items-center justify-between">
+                <div class="flex items-center space-x-2 truncate">
+                    <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-indigo-400" id="my-avatar-char">?</div>
+                    <span class="text-xs font-bold text-slate-300 truncate" id="my-profile-name">User</span>
+                </div>
+                <button onclick="logoutSession()" class="text-slate-500 hover:text-red-400 text-xs p-1 transition">✕</button>
             </div>
         </aside>
 
-        <!-- MAIN LAYOUT VIEWER WORKSPACE -->
-        <main class="flex-1 bg-[#090d16] flex flex-col relative overflow-hidden">
+        <!-- MAIN WINDOW SYSTEM AREA -->
+        <section class="flex-1 bg-[#080b14] flex flex-col relative overflow-hidden">
             
-            <!-- PANEL 1: START/HOME PAGE (DISCORD FRIENDS SYSTEM) -->
-            <div id="panel-home" class="absolute inset-0 flex flex-col bg-[#090d16] transition-all">
-                <header class="h-14 border-b border-slate-950/40 px-6 flex items-center space-x-4 shrink-0 bg-[#0b0f19]/40 backdrop-blur">
-                    <span class="text-slate-400 font-bold text-sm flex items-center gap-2">👥 Friends</span>
-                    <div class="h-4 w-[1px] bg-slate-800"></div>
-                    <button onclick="setFriendsTab('online')" id="tab-btn-online" class="text-xs font-bold px-3 py-1.5 rounded-lg text-slate-200 bg-slate-800">Online</button>
-                    <button onclick="setFriendsTab('all')" id="tab-btn-all" class="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:bg-slate-900">All</button>
-                    <button onclick="setFriendsTab('add')" id="tab-btn-add" class="text-xs font-bold px-3 py-1.5 rounded-lg text-emerald-400 bg-emerald-950/30 border border-emerald-900/40">Add Friend</button>
+            <!-- SUB-PANEL A: FRIENDS NETWORKING AREA -->
+            <div id="hub-view-dashboard" class="absolute inset-0 flex flex-col bg-[#080b14] transition-all">
+                <header class="h-14 border-b border-slate-950/40 px-6 flex items-center justify-between shrink-0 bg-[#0a0e1a]/40 backdrop-blur">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-slate-300 font-bold text-sm">👥 Friends Manager</span>
+                        <div class="h-4 w-[1px] bg-slate-800"></div>
+                        <button onclick="toggleFriendsFilter('online')" id="f-tab-online" class="text-xs font-bold px-3 py-1.5 rounded-lg text-slate-200 bg-slate-800">Online</button>
+                        <button onclick="toggleFriendsFilter('all')" id="f-tab-all" class="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:bg-slate-900">All Nodes</button>
+                    </div>
+                    <button onclick="openAddFriendModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-bold px-3 py-1.5 rounded-lg transition text-emerald-50">
+                        + Add Companion
+                    </button>
                 </header>
 
-                <div class="flex-1 overflow-y-auto p-6">
-                    <!-- ADD FRIEND VIEW -->
-                    <div id="view-add-friend" class="hidden max-w-md space-y-3">
-                        <h3 class="text-sm font-black text-slate-300 uppercase tracking-wider">Add Friend</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">You can add friends with their unique username handle. It is case-sensitive.</p>
-                        <div class="flex bg-[#06080f] p-2 rounded-xl border border-slate-800 focus-within:border-indigo-500 transition">
-                            <input type="text" id="add-friend-input" placeholder="Enter a username..." class="flex-1 bg-transparent px-2 text-sm focus:outline-none placeholder-slate-600 font-medium">
-                            <button onclick="submitFriendRequest()" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-bold px-4 py-2 rounded-lg transition">Send Request</button>
+                <!-- Dynamic Network Lists Canvas -->
+                <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                    <!-- Invisible Request Modular Wrapper -->
+                    <div id="add-friend-box" class="hidden p-4 bg-[#0a0e1a] border border-slate-800 rounded-2xl max-w-md space-y-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Synchronize Friend Signature</h4>
+                        <div class="flex gap-2">
+                            <input type="text" id="add-friend-input" placeholder="Enter target username account..." class="flex-1 bg-[#060811] px-3 py-2 text-xs rounded-lg border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
+                            <button onclick="submitFriendLink()" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-bold px-4 rounded-lg transition">Link Connection</button>
                         </div>
                     </div>
 
-                    <!-- FRIENDS LIST VIEW -->
-                    <div id="view-friends-list" class="space-y-4">
-                        <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest" id="friends-count-label">Online Friends (0)</div>
-                        <div id="friends-container" class="space-y-1">
-                            <!-- Friends listings load dynamically -->
-                        </div>
+                    <div class="space-y-2">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block" id="friends-count-lbl">Verified Active Targets (0)</span>
+                        <div id="friends-grid-list" class="space-y-1"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- PANEL 2: DIRECT CHAT ROOM INTERFACE -->
-            <div id="panel-chat" class="absolute inset-0 flex flex-col bg-[#090d16] transform translate-x-full transition-all duration-200 z-10">
-                <header class="h-14 border-b border-slate-950/40 px-6 flex items-center justify-between shrink-0 bg-[#0b0f19]/40 backdrop-blur">
-                    <div class="flex items-center space-x-3">
-                        <span class="text-slate-400 text-lg">@</span>
-                        <span id="chat-header-title" class="font-bold text-sm text-slate-200">Username</span>
+            <!-- SUB-PANEL B: ISOLATED CHAT VIEW WINDOW -->
+            <div id="hub-view-chat" class="absolute inset-0 flex flex-col bg-[#080b14] translate-x-full transition-all duration-200">
+                <header class="h-14 border-b border-slate-950/40 px-6 flex items-center justify-between shrink-0 bg-[#0a0e1a]/40 backdrop-blur">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-slate-600 font-bold">@</span>
+                        <span id="chat-active-user-title" class="font-bold text-sm text-slate-200">Username</span>
                     </div>
-                    <button onclick="initiateCall()" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-bold px-4 py-2 rounded-xl shadow-lg shadow-indigo-600/10 flex items-center gap-2 active:scale-95 transition">
-                        📹 Start Video Call
-                    </button>
-                </header>
+                    
+                    <!-- Call Launcher Button Controls -->
+                    <div class="flex items-center space-x-2">
+📹 Enter Call Room
 
-                <!-- MESSAGES STACK -->
-                <div id="messages-box" class="flex-1 p-6 overflow-y-auto space-y-4 flex flex-col justify-end"></div>
 
-                <!-- CHAT INPUT FOOTER -->
-                <footer class="p-4 bg-gradient-to-t from-[#090d16] via-[#090d16] to-transparent">
-                    <div class="flex space-x-3 bg-[#0e1424] border border-slate-800/80 p-2 rounded-xl focus-within:border-indigo-500/50 transition">
-                        <input type="text" id="message-input" placeholder="Send an encrypted message..." class="flex-1 px-3 py-2.5 bg-transparent text-sm text-slate-200 placeholder-slate-600 focus:outline-none font-medium">
-                        <button onclick="sendChatMessage()" class="bg-indigo-600 hover:bg-indigo-500 font-semibold px-5 rounded-lg text-xs tracking-wider transition active:scale-95">SEND</button>
-                    </div>
-                </footer>
-            </div>
+SEND
 
-            <!-- OVERLAY TIER 3: VIDEO CONFERENCING GRID -->
-            <div id="video-grid" class="absolute inset-0 bg-[#04060b]/98 z-40 hidden flex-col p-6 space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
-                    <div class="relative bg-[#0d1220] rounded-2xl overflow-hidden border border-slate-800">
-                        <video id="local-video" autoplay muted playsinline class="w-full h-full object-cover transform -scale-x-100"></video>
-                        <span class="absolute bottom-3 left-3 bg-black/60 px-3 py-1 rounded-full text-[11px] font-bold text-slate-300">Your Video</span>
-                    </div>
+
+Live WebRTC Video Tunnel
+
+
+Connected Peer Session: ...
+
+Your Device Stream
+
+
+Remote Peer Feed
+
+
+Terminate Pipeline Connection
+
+
+// Paste your Firebase Config Object credentials here
+const firebaseConfig = {
+apiKey: "YOUR_API_KEY",
+authDomain: "YOUR_PROJECT_firebaseapp.com",
+databaseURL: "https://YOUR_PROJECT_firebaseio.com",
+projectId: "YOUR_PROJECT_ID",
+storageBucket: "YOUR_PROJECT_appspot.com",
+messagingSenderId: "YOUR_SENDER_ID",
+appId: "YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+let myUsername = "";
+let targetFriend = "";
+let localStream = null;
+let peerConnection = null;
+let chatRoomRef = null;
+let friendsList = [];
+const iceServers = { iceServers: [{ urls: 'stun:google.com' }] };
+// Global Page Routing State Machine
+function switchViewPage(pageId) {
+document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-page'));
+document.getElementById(pageId).classList.add('active-page');
+}
+function routeHubTab(tabName) {
+const pDash = document.getElementById('hub-view-dashboard');
+const pChat = document.getElementById('hub-view-chat');
+if(tabName === 'dashboard') {
+pChat.classList.add('translate-x-full');
+} else if(tabName === 'chat') {
+pChat.classList.remove('translate-x-full');
+}
+}
+function loginUserAndRoute() {
+const rawInput = document.getElementById('username-input').value.trim();
+if (!rawInput) return alert("Verify database identifier is not null.");
+myUsername = rawInput.toLowerCase().replace(/[^a-z0-9]/g, "");
+document.getElementById('my-tag').innerText = @${myUsername};
+document.getElementById('my-profile-name').innerText = myUsername;
+document.getElementById('my-avatar-char').innerText = myUsername.charAt(0).toUpperCase();
+// Route from page-start directly into dashboard hub view page layout
+switchViewPage('page-hub');
+// Establish presence triggers
+db.ref(users/${myUsername}).set({ online: true, lastSeen: Date.now() });
+db.ref(users/${myUsername}).onDisconnect().set({ online: false, lastSeen: Date.now() });
+syncFriendsNetwork();
+listenForIncomingCalls();
+}
+function openAddFriendModal() {
+const el = document.getElementById('add-friend-box');
+el.classList.toggle('hidden');
+}
+function toggleFriendsFilter(filter) {
+document.getElementById('f-tab-online').className = text-xs font-medium px-3 py-1.5 rounded-lg ${filter === 'online' ? 'text-slate-200 bg-slate-800' : 'text-slate-400 hover:bg-slate-900'};
+document.getElementById('f-tab-all').className = text-xs font-medium px-3 py-1.5 rounded-lg ${filter === 'all' ? 'text-slate-200 bg-slate-800' : 'text-slate-400 hover:bg-slate-900'};
+renderFriendsDisplay(filter);
+}
+function submitFriendLink() {
+const inputVal = document.getElementById('add-friend-input').value.trim().toLowerCase();
+if (!inputVal || inputVal === myUsername) return alert("Invalid targeting identity mapping parameters.");
+db.ref(users/${inputVal}).once('value', snapshot => {
+if(!snapshot.exists()) return alert("Identity not registered in network directory rules.");
+db.ref(users/${myUsername}/friends/${inputVal}).set(true);
+db.ref(users/${inputVal}/friends/${myUsername}).set(true);
+document.getElementById('add-friend-input').value = "";
+document.getElementById('add-friend-box').classList.add('hidden');
+alert("Matrix sync successful. Companion node unlocked!");
+});
+}
+function syncFriendsNetwork() {
+db.ref(users/${myUsername}/friends).on('value', snapshot => {
+friendsList = [];
+const keys = snapshot.val() ? Object.keys(snapshot.val()) : [];
+if(keys.length === 0) { renderFriendsDisplay('online'); return; }
+let cnt = 0;
+keys.forEach(fName => {
+db.ref(users/${fName}).once('value', fSnap => {
+if(fSnap.exists()) {
+friendsList.push({ name: fName, online: fSnap.val().online || false });
+}
+cnt++;
+if(cnt === keys.length) {
+renderFriendsDisplay('online');
+updateSidebarChannelStructures();
+}
+});
+});
+});
+}
+function renderFriendsDisplay(filter) {
+const targetGrid = document.getElementById('friends-grid-list');
+targetGrid.innerHTML = "";
+const items = friendsList.filter(f => filter === 'all' || f.online);
+document.getElementById('friends-count-lbl').innerText = Verified Active Targets (${items.length});
+if(items.length === 0) {
+targetGrid.innerHTML = <div class="text-xs text-slate-600 italic py-2">No functional records detected matching criteria.</div>;
+return;
+}
+items.forEach(friend => {
+const layer = document.createElement('div');
+layer.className = "flex items-center justify-between p-3.5 bg-[#0a0e1a]/40 hover:bg-[#0a0e1a] border border-slate-900/60 rounded-xl cursor-pointer group transition";
+layer.setAttribute('onclick', openDirectTextChat('${friend.name}'));
+layer.innerHTML = <div class="flex items-center space-x-3"> <div class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center font-bold text-xs text-indigo-400 relative"> ${friend.name.charAt(0).toUpperCase()} <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${friend.online ? 'bg-emerald-500' : 'bg-slate-600'}"></span> </div> <div> <span class="block text-xs font-bold text-slate-200">${friend.name}</span> <span class="block text-[10px] text-slate-500 font-medium">${friend.online ? 'Pipeline Online' : 'Standby Mode'}</span> </div> </div> <button class="bg-[#05070e] text-slate-400 border border-slate-800 p-2 rounded-xl opacity-0 group-hover:opacity-100 transition text-xs">💬 Open Text</button>;
+targetGrid.appendChild(layer);
+});
+}
+function updateSidebarChannelStructures() {
+const chBox = document.getElementById('sidebar-text-channels');
+const iconBubbles = document.getElementById('dm-avatar-bubbles');
+chBox.innerHTML = ""; iconBubbles.innerHTML = "";
+if(friendsList.length === 0) {
+chBox.innerHTML = <div class="text-[10px] text-slate-600 p-3 italic">Empty Node Directory</div>;
+return;
+}
+friendsList.forEach(friend => {
+const rowBtn = document.createElement('button');
+rowBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-[#111726]/50 hover:text-slate-200 text-xs font-medium transition truncate";
+rowBtn.setAttribute('onclick', openDirectTextChat('${friend.name}'));
+rowBtn.innerHTML = <span class="truncate"># ${friend.name}</span><span class="w-1.5 h-1.5 rounded-full ${friend.online ? 'bg-emerald-500':'bg-transparent'}"></span>;
+chBox.appendChild(rowBtn);
+const bubble = document.createElement('button');
+bubble.className = "w-12 h-12 rounded-full bg-[#0a0e1a] border border-slate-800 hover:border-indigo-500 text-xs font-bold transition-all text-slate-300 relative flex items-center justify-center shrink-0 hover:rounded-2xl";
+bubble.setAttribute('onclick', openDirectTextChat('${friend.name}'));
+bubble.innerHTML = ${friend.name.substring(0,2).toUpperCase()}<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-slate-950 ${friend.online ? 'bg-emerald-500':'bg-slate-600'}"></span>;
+iconBubbles.appendChild(bubble);
+});
+}
+function openDirectTextChat(friendTag) {
+targetFriend = friendTag;
+document.getElementById('chat-active-user-title').innerText = targetFriend;
+routeHubTab('chat');
+const uid = [myUsername, targetFriend].sort().join("to");
+chatRoomRef = db.ref(chats/${uid});
+chatRoomRef.off();
+document.getElementById('messages-stream-box').innerHTML = "";
+chatRoomRef.on('child_added', snap => {
+const pack = snap.val();
+appendMsgLine(pack.sender, pack.text);
+});
+}
+function dispatchTextMessage() {
+const input = document.getElementById('message-input');
+const msg = input.value.trim();
+if(!msg || !chatRoomRef) return;
+chatRoomRef.push({ sender: myUsername, text: msg, timestamp: Date.now() });
+input.value = "";
+}
+function appendMsgLine(sender, text) {
+const box = document.getElementById('messages-stream-box');
+const isMe = sender === myUsername;
+const div = document.createElement('div');
+div.className = flex w-full ${isMe ? 'justify-end':'justify-start'};
+div.innerHTML = `
+
+${isMe ? 'You' : sender}
+${text}
+`;
+box.appendChild(div);
+box.scrollTop = box.scrollHeight;
+}
+/* HARD ISOLATED VIDEO AUDIO ENGINE LAUNCHER (PAGE 3 NAVIGATION) */
+async function runMediaChannels() {
+localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+document.getElementById('local-video').srcObject = localStream;
+}
+async function triggerCallPageLaunch() {
+if(!targetFriend) return;
+document.getElementById('call-peer-identity').innerText = @${targetFriend};
+// Swap view out entirely to Page 3
+switchViewPage('page-call');
+await runMediaChannels();
+peerConnection = new RTCPeerConnection(iceServers);
+localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+peerConnection.ontrack = ev => {
+document.getElementById('remote-video').srcObject = ev.streams[0];
+};
+const sig = db.ref(calls/${targetFriend});
+peerConnection.onicecandidate = e => {
+if(e.candidate) sig.child('candidates').push(e.candidate.toJSON());
+};
+const offer = await peerConnection.createOffer();
+await peerConnection.setLocalDescription(offer);
+await sig.set({ offer: { type: offer.type, sdp: offer.sdp }, caller: myUsername });
+sig.child('answer').on('value', async snap => {
+if(snap.exists() && peerConnection.signalingState === "have-local-offer") {
+await peerConnection.setRemoteDescription(new RTCSessionDescription(snap.val()));
+}
+});
+}
+function listenForIncomingCalls() {
+db.ref(calls/${myUsername}).on('value', async snap => {
+const payload = snap.val();
+if(payload && payload.offer && !peerConnection) {
+if(confirm(Accept continuous remote spatial video stream routing from @${payload.caller}?)) {
+targetFriend = payload.caller;
+document.getElementById('call-peer-identity').innerText = @${targetFriend};
+switchViewPage('page-call');
+await runMediaChannels();
+peerConnection = new RTCPeerConnection(iceServers);
+localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+peerConnection.ontrack = e => {
+document.getElementById('remote-video').srcObject = e.streams[0];
+};
+peerConnection.onicecandidate = e => {
+if(e.candidate) db.ref(calls/${myUsername}/candidates).push(e.candidate.toJSON());
+};
+await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.offer));
+const answer = await peerConnection.createAnswer();
+await peerConnection.setLocalDescription(answer);
+await db.ref(calls/${myUsername}/child/answer).set({ type: answer.type, sdp: answer.sdp });
+db.ref(calls/${targetFriend}/candidates).on('child_added', cSnap => {
+peerConnection.addIceCandidate(new RTCIceCandidate(cSnap.val()));
+});
+} else {
+terminateCallPipeline();
+}
+}
+});
+}
+function terminateCallPipeline() {
+// Re-route user back to chat panel
+switchViewPage('page-hub');
+routeHubTab('chat');
+if(peerConnection) { peerConnection.close(); peerConnection = null; }
+if(localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+document.getElementById('local-video').srcObject = null;
+document.getElementById('remote-video').srcObject = null;
+db.ref(calls/${myUsername}).remove();
+if(targetFriend) db.ref(calls/${targetFriend}).remove();
+}
+function logoutSession() {
+db.ref(users/${myUsername}).set({ online: false, lastSeen: Date.now() });
+location.reload();
+}
+
+
