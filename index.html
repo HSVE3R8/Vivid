@@ -33,7 +33,7 @@
             overflow: hidden;
         }
 
-        /* --- AUTHENTICATION CARDS --- */
+        /* --- AUTHENTICATION CARDS LAYOUT --- */
         #auth-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -157,6 +157,12 @@
             letter-spacing: -0.5px;
         }
 
+        .user-header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .user-tag {
             font-size: 12px;
             background: rgba(139, 92, 246, 0.15);
@@ -165,6 +171,17 @@
             border-radius: 20px;
             border: 1px solid rgba(139, 92, 246, 0.3);
         }
+
+        .logout-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+        .logout-icon-btn:hover { color: #ef4444; }
 
         .add-friend-box {
             padding: 16px 24px;
@@ -250,6 +267,7 @@
         .contact-details h4 { font-size: 14px; font-weight: 600; }
         .contact-details p { font-size: 12px; color: var(--text-muted); }
 
+        /* Main Workspace Controls */
         .main-deck {
             flex: 1;
             display: flex;
@@ -288,6 +306,7 @@
         .call-btn.video:hover { border-color: var(--accent-video); color: var(--accent-video); }
         .call-btn.audio:hover { border-color: var(--accent-phone); color: var(--accent-phone); }
 
+        /* Fixed Message Center Panels */
         .chat-history-viewport {
             flex: 1;
             overflow-y: auto;
@@ -331,30 +350,85 @@
         .input-container-form input {
             flex: 1;
             padding: 14px 20px;
-            background: rgba(0,0,0,0.2);
-            border: 1px solid var(--panel-border);
-            border-radius: 14px;
-            color: white;
-            font-size: 14px;
-            outline: none;
-        }
-
-        .input-container-form input:focus { border-color: var(--accent-primary); }
-
-        .send-btn {
-            background: var(--accent-primary);
-            border: none;
-            padding: 0 24px;
-            border-radius: 14px;
-            color: white;
-            cursor: pointer;
-            font-weight: 600;
+background: rgba(0,0,0,0.2);
+border: 1px solid var(--panel-border);
+border-radius: 14px;
+color: white;
+font-size: 14px;
+outline: none;
+}
+.input-container-form input:focus { border-color: var(--accent-primary); }
+.send-btn {
+background: var(--accent-primary);
+border: none;
+padding: 0 24px;
+border-radius: 14px;
+color: white;
+cursor: pointer;
+font-weight: 600;
 }
 .send-btn:hover { background: var(--accent-hover); }
+/* --- IMMERSIVE PEER DIAL HUD --- */
+#call-overlay {
+position: fixed;
+top: 0; left: 0; width: 100vw; height: 100vh;
+background: rgba(6, 4, 9, 0.95);
+backdrop-filter: blur(30px);
+z-index: 2000;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.3s ease;
+}
+#call-overlay.active {
+opacity: 1;
+pointer-events: all;
+}
+.call-hud-avatar {
+width: 120px;
+height: 120px;
+border-radius: 50%;
+background: var(--panel-bg);
+border: 2px dashed var(--accent-primary);
+display: flex;
+justify-content: center;
+align-items: center;
+font-size: 36px;
+font-weight: bold;
+color: white;
+margin-bottom: 24px;
+animation: pulseWave 2s infinite;
+}
+@keyframes pulseWave {
+0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
+70% { box-shadow: 0 0 0 30px rgba(139, 92, 246, 0); }
+100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
+}
+.call-hud-name { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+.call-hud-status { font-size: 16px; color: var(--accent-video); margin-bottom: 60px; letter-spacing: 0.5px; }
+.hangup-btn {
+width: 64px; height: 64px;
+background: #ef4444;
+border: none; border-radius: 50%;
+color: white; font-size: 28px;
+display: flex; justify-content: center; align-items: center;
+cursor: pointer; transition: transform 0.2s;
+}
+.hangup-btn:hover { transform: scale(1.1); background: #dc2626; }
 
+
+??
+Friend Name
+DIALING...
 
 Vybe.
+
 @user
+
+
 
 
 Select or Add a Friend
@@ -369,6 +443,7 @@ Send
 let currentActiveUser = "Jordan Hayes";
 let localUserHandle = "";
 let isLoginMode = false;
+let callTimerReference = null;
 let networkContacts = [
 { name: "Jordan Hayes", status: "Active Now", initial: "JH" },
 { name: "Alex Morgan", status: "Away", initial: "AM" }
@@ -412,8 +487,8 @@ const input = document.getElementById('username-input').value.trim();
 if(!input) return alert("Please specify a valid username.");
 let registeredUsers = JSON.parse(localStorage.getItem('vybe_registered_directory')) || [];
 if (isLoginMode) {
-if (!registeredUsers.includes(input) && input !== "admin") {
-if(!confirm("Username not found locally. Access using this handle anyway?")) return;
+if (!registeredUsers.includes(input)) {
+if(!confirm("Username not found in directory. Access using this temporary container anyway?")) return;
 }
 } else {
 if(!registeredUsers.includes(input)) {
@@ -431,6 +506,10 @@ setTimeout(() => document.getElementById('auth-screen').style.display = 'none', 
 document.getElementById('profile-identity').innerText = '@' + localUserHandle;
 document.getElementById('app-layout').style.opacity = '1';
 document.getElementById('app-layout').style.pointerEvents = 'all';
+}
+function triggerAccountSignout() {
+localStorage.removeItem('vybe_user');
+location.reload();
 }
 function renderNetworkContacts() {
 const target = document.getElementById('contacts-target');
@@ -482,7 +561,7 @@ if(!viewport) return;
 const storageKey = vybe_chat_${currentActiveUser};
 let logs = JSON.parse(localStorage.getItem(storageKey)) || [];
 if(logs.length === 0) {
-logs = [{ sender: 'them', text: Hey! This is the start of your encrypted secure chat history stream with ${currentActiveUser}. }];
+logs = [{ sender: 'them', text: Hey! This is the start of your secure chat history with ${currentActiveUser}. }];
 }
 viewport.innerHTML = '';
 logs.forEach(msg => {
@@ -490,6 +569,35 @@ const identityClass = msg.sender === 'me' ? 'sent' : 'received';
 viewport.innerHTML += ${msg.text}</div>;
 });
 viewport.scrollTop = viewport.scrollHeight;
+}
+/* --- COMMUNICATIONS DIALING SUBSYSTEMS --- */
+function triggerOutboundCall(type) {
+const overlay = document.getElementById('call-overlay');
+const nameLabel = document.getElementById('call-name-label');
+const statusLabel = document.getElementById('call-status-label');
+const avatarLabel = document.getElementById('call-avatar-label');
+const matchedContact = networkContacts.find(c => c.name === currentActiveUser) || { initial: "??" };
+nameLabel.innerText = currentActiveUser;
+avatarLabel.innerText = matchedContact.initial;
+statusLabel.innerText = type === 'video' ? 'CONNECTING FACETIME...' : 'DIALING AUDIO STREAM...';
+overlay.classList.add('active');
+// Peer connect state simulation timings
+callTimerReference = setTimeout(() => {
+statusLabel.innerText = "CONNECTED • 00:01";
+let seconds = 1;
+clearInterval(callTimerReference);
+callTimerReference = setInterval(() => {
+seconds++;
+let mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+let secs = (seconds % 60).toString().padStart(2, '0');
+statusLabel.innerText = CONNECTED • ${mins}:${secs};
+}, 1000);
+}, 2500);
+}
+function terminateActiveCall() {
+clearTimeout(callTimerReference);
+clearInterval(callTimerReference);
+document.getElementById('call-overlay').classList.remove('active');
 }
 function handleKeyPress(e) {
 if(e.key === 'Enter') broadcastMessage();
@@ -501,4 +609,3 @@ function loadStoredNetworkState() {
 const stored = localStorage.getItem('vybe_contacts');
 if(stored) networkContacts = JSON.parse(stored);
 }
-
