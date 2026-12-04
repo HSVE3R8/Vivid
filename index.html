@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VOX - A quiet line, kept open.</title>
+    <title>Vivid - A quiet line, kept open.</title>
+    <script src="https://unpkg.com"></script>
     <style>
         :root {
             --bg-dark: #0b0b0b;
@@ -13,14 +14,13 @@
             --border-color: #262626;
             --text-main: #ffffff;
             --text-muted: #666666;
-            --accent-purple: #8b5cf6;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
@@ -59,7 +59,6 @@
             justify-content: center;
             align-items: center;
             margin-bottom: 24px;
-            position: relative;
         }
 
         .logo-icon::after {
@@ -90,7 +89,6 @@
             margin-bottom: 32px;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 8px;
-            position: relative;
         }
 
         .tab-btn {
@@ -101,7 +99,6 @@
             font-weight: 600;
             cursor: pointer;
             padding-bottom: 8px;
-            transition: color 0.2s;
         }
 
         .tab-btn.active {
@@ -133,10 +130,6 @@
             outline: none;
         }
 
-        .input-wrapper input:focus {
-            border-color: #444;
-        }
-
         .action-submit-btn {
             width: 100%;
             padding: 14px;
@@ -148,19 +141,13 @@
             font-size: 15px;
             cursor: pointer;
             margin-top: 12px;
-            transition: opacity 0.2s;
         }
 
-        .action-submit-btn:hover {
-            opacity: 0.9;
-        }
-
-        /* --- DESKTOP APPLICATION WORKSPACE --- */
+        /* --- APPLICATION PLATFORM FRAMES --- */
         #app-layout {
-            display: flex;
+            display: none;
             width: 100vw;
             height: 100vh;
-            display: none; /* Controlled via internal state toggle */
         }
 
         .sidebar {
@@ -218,7 +205,6 @@
             align-items: center;
             gap: 8px;
             font-size: 15px;
-            text-transform: lowercase;
         }
 
         .user-presence .status-indicator::before {
@@ -247,7 +233,6 @@
             font-size: 14px;
             cursor: pointer;
             text-align: center;
-            transition: background-color 0.2s, color 0.2s;
         }
 
         .menu-action-btn:hover {
@@ -269,8 +254,6 @@
             padding: 14px 12px;
             border-radius: 12px;
             cursor: pointer;
-            background-color: transparent;
-            transition: background-color 0.2s;
         }
 
         .conversation-card:hover {
@@ -304,9 +287,6 @@
             font-size: 15px;
             font-weight: 600;
             margin-bottom: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .card-meta-details p {
@@ -361,11 +341,6 @@
             color: var(--text-muted);
             cursor: pointer;
             font-size: 18px;
-            transition: color 0.2s;
-        }
-
-        .deck-utility-btn:hover {
-            color: var(--text-main);
         }
 
         .message-history-viewport {
@@ -386,33 +361,36 @@
         .chat-row.incoming {
             align-self: flex-start;
         }
-.chat-row.outgoing {
-align-self: flex-end;
-align-items: flex-end;
-}
-.bubble-block {
-padding: 12px 16px;
-border-radius: 12px;
-font-size: 14px;
-line-height: 1.5;
-word-break: break-word;
-}
-.chat-row.incoming .bubble-block {
-background-color: #161616;
-color: var(--text-main);
-border-bottom-left-radius: 4px;
-}
-.chat-row.outgoing .bubble-block {
-background-color: #ffffff;
-color: #000000;
-border-bottom-right-radius: 4px;
-}
-.bubble-timestamp {
-font-size: 11px;
-color: var(--text-muted);
-margin-top: 4px;
-padding: 0 4px;
-}
+
+        .chat-row.outgoing {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .bubble-block {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .chat-row.incoming .bubble-block {
+            background-color: #161616;
+            color: var(--text-main);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-row.outgoing .bubble-block {
+            background-color: #ffffff;
+            color: #000000;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble-timestamp {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
 .workspace-input-dock {
 padding: 24px;
 background-color: var(--bg-dark);
@@ -459,13 +437,13 @@ font-size: 14px;
 }
 
 
-vox
+vivid
 a quiet line, kept open.
 Log in
 Sign up
 Enter
 
-vox
+vivid
 caddy
 
 + New conversation
@@ -491,7 +469,7 @@ let userConversationsArray = [
 ];
 window.onload = function() {
 renderDynamicAuthFields();
-const session = localStorage.getItem('vox_user_session');
+const session = localStorage.getItem('vivid_user_session');
 if(session) {
 globalUserSession = session;
 loadApplicationLayout();
@@ -519,14 +497,14 @@ Password
 }
 function processAuthSubmission() {
 const emailInput = document.getElementById('auth-email').value.trim();
-if(!emailInput) return alert('Please complete the authentication form.');
+if(!emailInput) return alert('Please complete the form.');
 if(currentAuthMode === 'signup') {
 const nameInput = document.getElementById('auth-name').value.trim();
 globalUserSession = nameInput || emailInput.split('@')[0];
 } else {
 globalUserSession = emailInput.split('@')[0];
 }
-localStorage.setItem('vox_user_session', globalUserSession);
+localStorage.setItem('vivid_user_session', globalUserSession);
 loadApplicationLayout();
 }
 function loadApplicationLayout() {
@@ -539,6 +517,7 @@ renderChatHistoryLogs();
 }
 function renderConversationsDeck() {
 const container = document.getElementById('channels-list-container');
+if(!container) return;
 container.innerHTML = '';
 userConversationsArray.forEach(item => {
 const isActive = item.id === targetChatPeer ? 'active' : '';
@@ -558,7 +537,7 @@ renderConversationsDeck();
 renderChatHistoryLogs();
 }
 function addNewConversationChannel() {
-const name = prompt("Enter friend's display name or identifier:");
+const name = prompt("Enter friend's display name:");
 if(!name) return;
 const cleanId = name.toLowerCase().replace(/\s+/g, '.');
 const initial = name.charAt(0).toUpperCase();
@@ -576,12 +555,11 @@ function dispatchMessagePayload() {
 const input = document.getElementById('chat-input-element');
 const content = input.value.trim();
 if(!content) return;
-const storageKey = vox_log_${targetChatPeer};
+const storageKey = vivid_log_${targetChatPeer};
 let chatLogs = JSON.parse(localStorage.getItem(storageKey)) || [];
 const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 chatLogs.push({ sender: 'me', text: content, time: timestamp });
 localStorage.setItem(storageKey, JSON.stringify(chatLogs));
-// Sync visual preview data nodes
 const matchedNode = userConversationsArray.find(c => c.id === targetChatPeer);
 if(matchedNode) matchedNode.lastMsg = content;
 input.value = '';
@@ -591,11 +569,10 @@ renderChatHistoryLogs();
 }
 function renderChatHistoryLogs() {
 const container = document.getElementById('messages-render-viewport');
-const storageKey = vox_log_${targetChatPeer};
+if(!container) return;
+const storageKey = vivid_log_${targetChatPeer};
 let chatLogs = JSON.parse(localStorage.getItem(storageKey)) || [];
-if(chatLogs.length === 0) {
-// Load screenshot context messages if it's the target user profile path match
-if(targetChatPeer === 'daniel.malvaso') {
+if(chatLogs.length === 0 && targetChatPeer === 'daniel.malvaso') {
 chatLogs = [
 { sender: 'them', text: 'hi', time: '12:13 PM' },
 { sender: 'me', text: 'hi', time: '12:15 PM' },
@@ -603,7 +580,6 @@ chatLogs = [
 { sender: 'them', text: 'whats good lil git', time: '12:15 PM' }
 ];
 localStorage.setItem(storageKey, JSON.stringify(chatLogs));
-}
 }
 container.innerHTML = '';
 chatLogs.forEach(chat => {
@@ -616,9 +592,9 @@ function captureInputReturn(e) {
 if(e.key === 'Enter') dispatchMessagePayload();
 }
 function saveCurrentDeckState() {
-localStorage.setItem('vox_channels_cache', JSON.stringify(userConversationsArray));
+localStorage.setItem('vivid_channels_cache', JSON.stringify(userConversationsArray));
 }
 function loadStoredDeckState() {
-const stored = localStorage.getItem('vox_channels_cache');
+const stored = localStorage.getItem('vivid_channels_cache');
 if(stored) userConversationsArray = JSON.parse(stored);
 }
