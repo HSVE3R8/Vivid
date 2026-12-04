@@ -1,1 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vybe - Modern Communication Deck</title>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c1b 0%, #15102a 50%, #060409 100%);
+            --panel-bg: rgba(255, 255, 255, 0.04);
+            --panel-border: rgba(255, 255, 255, 0.07);
+            --accent-primary: #8b5cf6;
+            --accent-video: #10b981;
+            --accent-phone: #3b82f6;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Responsive Layout */
+        .phone-container {
+            width: 100%;
+            max-width: 410px;
+            height: 844px;
+            background: #0d0a16;
+            border-radius: 42px;
+            border: 8px solid #221c38;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        @media (max-width: 450px) {
+            body { padding: 0; }
+            .phone-container {
+                height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+        }
+
+        .phone-header {
+            height: 44px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .phone-header .icons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .app-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 24px;
+            overflow-y: auto;
+        }
+
+        .app-title-bar {
+            margin-bottom: 24px;
+        }
+
+        .app-title-bar h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .app-title-bar p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .action-btn {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 16px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .action-btn i { font-size: 24px; }
+        .action-btn.text i { color: var(--accent-primary); }
+        .action-btn.video i { color: var(--accent-video); }
+        .action-btn.phone i { color: var(--accent-phone); }
+
+        .action-btn span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .section-header {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .contact-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .avatar-frame {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #2a2440;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            color: #c084fc;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-video);
+            border: 2px solid #0d0a16;
+            border-radius: 50%;
+        }
+
+        .contact-meta h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .contact-meta p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .communication-triggers {
+            display: flex;
+            gap: 8px;
+        }
+
+        .trigger-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .trigger-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .bottom-nav {
+            height: 84px;
+            background: rgba(13, 10, 22, 0.85);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .nav-item.active { color: var(--accent-primary); }
+        .nav-item i { font-size: 22px; }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="phone-header">
+            <div>9:41</div>
+            <div class="icons">
+                <i class="ph-bold ph-cellular-signal"></i>
+                <i class="ph-bold ph-wifi-high"></i>
+                <i class="ph-bold ph-battery-full"></i>
+            </div>
+        </div>
+
+        <div class="app-body">
+            <div class="app-title-bar">
+                <h1>Vybe</h1>
+                <p>Connect instantly across text, video, and audio</p>
+            </div>
+
+            <div class="quick-actions">
+                <div class="action-btn text" onclick="alert('Starting a new text thread...')">
+                    <i class="ph-fill ph-chat-circle-dots"></i>
+                    <span>Quick Text</span>
+                </div>
+                <div class="action-btn video" onclick="alert('Initializing video bridge...')">
+                    <i class="ph-fill ph-video-camera"></i>
+                    <span>FaceTime</span>
+                </div>
+                <div class="action-btn phone" onclick="alert('Placing audio call...')">
+                    <i class="ph-fill ph-phone"></i>
+                    <span>Audio Call</span>
+                </div>
+            </div>
+
+            <div class="section-header">Active Feed</div>
+            <div class="contact-list">
+                <div class="contact-card">
+                    <div class="contact-info">
+                        <div class="avatar-frame">JH<div class="status-dot"></div></div>
+                        <div class="contact-meta"><h3>Jordan Hayes</h3><p>Active now</p></div>
+                    </div>
+                    <div class="communication-triggers">
+                        <div class="trigger-icon" onclick="alert('Texting Jordan...')"><i class="ph ph-chat-circle"></i></div>
+                        <div class="trigger-icon" onclick="alert('Calling Jordan on video...')"><i class="ph ph-video-camera"></i></div>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <div class="contact-info">
+                        <div class="avatar-frame" style="color: #f43f5e; border-color: rgba(244,63,94,0.3)">AM</div>
+                        <div class="contact-meta"><h3>Alex Morgan</h3><p>Missed FaceTime • 2h ago</p></div>
+                    </div>
+                    <div class="communication-triggers">
+                        <div class="trigger-icon" onclick="alert('Calling Alex back...')"><i class="ph ph-video-camera" style="color: var(--accent-video)"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active"><i class="ph-fill ph-house"></i><span>Home</span></div>
+            <div class="nav-item"><i class="ph ph-chat-tear-drop"></i><span>Chats</span></div>
+            <div class="nav-item"><i class="ph ph-phone-call"></i><span>Calls</span></div>
+            <div class="nav-item"><i class="ph ph-gear"></i><span>Settings</span></div>
+        </nav>
+    </div>
+
+</body>
+</html>
