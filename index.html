@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vybe Network - Desktop Deck</title>
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://unpkg.com"></script>
     <style>
         :root {
             --bg-dark: #09070f;
@@ -364,13 +364,11 @@ Send
 
 let currentActiveUser = "Jordan Hayes";
 let localUserHandle = "";
-let isLoginMode = false; // Tracks if user is looking at Login vs Create Account
-// Standard seed contacts configuration
+let isLoginMode = false;
 let networkContacts = [
 { name: "Jordan Hayes", status: "Active Now", initial: "JH" },
 { name: "Alex Morgan", status: "Away", initial: "AM" }
 ];
-// System setup on run
 window.onload = function() {
 const savedUser = localStorage.getItem('vybe_user');
 if(savedUser) {
@@ -411,7 +409,7 @@ if(!input) return alert("Please specify a valid username.");
 if (isLoginMode) {
 let registeredUsers = JSON.parse(localStorage.getItem('vybe_registered_directory')) || [];
 if (!registeredUsers.includes(input) && input !== "admin") {
-if(!confirm("Username not found locally. Would you like to access using this handle anyway?")) return;
+if(!confirm("Username not found locally. Access using this handle anyway?")) return;
 }
 } else {
 let registeredUsers = JSON.parse(localStorage.getItem('vybe_registered_directory')) || [];
