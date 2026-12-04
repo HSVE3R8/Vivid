@@ -31,7 +31,7 @@
             overflow: hidden;
         }
 
-        /* --- AUTHENTICATION OVERLAY --- */
+        /* --- AUTHENTICATION CARDS CONTROLS --- */
         #auth-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -143,7 +143,7 @@
             margin-top: 12px;
         }
 
-        /* --- APPLICATION PLATFORM FRAMES --- */
+        /* --- CORE APPLICATION CHANNELS LAYOUT --- */
         #app-layout {
             display: none;
             width: 100vw;
@@ -484,6 +484,7 @@ renderDynamicAuthFields();
 }
 function renderDynamicAuthFields() {
 const target = document.getElementById('dynamic-fields-target');
+if(!target) return;
 if(currentAuthMode === 'login') {
 target.innerHTML = `
 Email
