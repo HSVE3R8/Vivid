@@ -3,399 +3,622 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connect - Modern Call & Text Matrix</title>
-    <script src="https://tailwindcss.com"></script>
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
-    <link rel="stylesheet" href="https://rsms.me">
+    <title>VOX - A quiet line, kept open.</title>
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #060913; }
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
-        .page-view { display: none; width: 100vw; height: 100vh; overflow: hidden; position: absolute; inset: 0; }
-        .page-view.active-page { display: flex; }
-    </style>
-</head>
-<body class="text-slate-100 antialiased select-none overflow-hidden w-screen h-screen relative">
+        :root {
+            --bg-dark: #0b0b0b;
+            --panel-bg: #121212;
+            --card-hover: #1a1a1a;
+            --card-active: #222222;
+            --border-color: #262626;
+            --text-main: #ffffff;
+            --text-muted: #666666;
+            --accent-purple: #8b5cf6;
+        }
 
-    <!-- PAGE 1: THE START / SPLASH LANDING PAGE -->
-    <div id="page-start" class="page-view active-page flex-col items-center justify-center bg-gradient-to-b from-[#0a0f1d] to-[#05070f] px-6 text-center">
-        <div class="max-w-md w-full space-y-8 animate-fade-in">
-            <div class="flex flex-col items-center">
-                <div class="w-16 h-16 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-2xl flex items-center justify-center text-2xl shadow-xl shadow-indigo-600/30 mb-4">
-                    🌐
-                </div>
-                <h1 class="text-4xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-100 via-indigo-200 to-indigo-400">
-                    Connect Workspace
-                </h1>
-                <p class="text-slate-400 text-sm mt-2 max-w-xs mx-auto leading-relaxed">
-                    Experience dynamic text matrixing and high-fidelity real-time audio/video loops.
-                </p>
-            </div>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
 
-            <!-- Authentic Login / Account Portal Card -->
-            <div class="bg-[#0f1424] border border-slate-800/80 p-6 rounded-3xl shadow-2xl space-y-4">
-                <div class="text-left">
-                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 pl-1">Identify Account Handle</label>
-                    <input type="text" id="username-input" placeholder="Enter alphanumeric tag..." class="w-full px-4 py-3 rounded-xl bg-[#060811] border border-slate-800 text-sm focus:outline-none focus:border-indigo-500 font-medium transition">
-                </div>
-                <button onclick="loginUserAndRoute()" class="w-full bg-indigo-600 hover:bg-indigo-500 font-bold py-3.5 rounded-xl transition active:scale-[0.98] text-sm tracking-wide shadow-lg shadow-indigo-600/20">
-                    Get Started &rarr;
-                </button>
-            </div>
-            
-            <div class="text-slate-600 text-[11px] font-medium">
-                Protected via WebRTC End-to-End P2P Protocol Paths.
-            </div>
-        </div>
-    </div>
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- AUTHENTICATION OVERLAY --- */
+        #auth-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background-color: #000;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .logo-icon::after {
+            content: "➔";
+            color: #fff;
+            font-size: 24px;
+            transform: rotate(-45deg);
+        }
+
+        .auth-container h2 {
+            font-size: 32px;
+            font-weight: 700;
+            text-transform: lowercase;
+            letter-spacing: -0.5px;
+            margin-bottom: 4px;
+        }
+
+        .auth-container .tagline {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+
+        .tabs-header {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            position: relative;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            padding-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--text-main);
+            border-bottom: 2px solid #ffffff;
+            margin-bottom: -10px;
+        }
+
+        .input-wrapper {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-wrapper label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: #161616;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #444;
+        }
+
+        .action-submit-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            color: #000000;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: opacity 0.2s;
+        }
+
+        .action-submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* --- DESKTOP APPLICATION WORKSPACE --- */
+        #app-layout {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            display: none; /* Controlled via internal state toggle */
+        }
+
+        .sidebar {
+            width: 340px;
+            background-color: var(--bg-dark);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .sidebar-brand .logo-icon-sm {
+            width: 32px;
+            height: 32px;
+            background-color: #000;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sidebar-brand .logo-icon-sm::after {
+            content: "➔";
+            color: #fff;
+            font-size: 12px;
+            transform: rotate(-45deg);
+        }
+
+        .sidebar-brand h3 {
+            font-size: 24px;
+            font-weight: 700;
+            text-transform: lowercase;
+        }
+
+        .user-presence {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            padding-left: 4px;
+        }
+
+        .user-presence .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            text-transform: lowercase;
+        }
+
+        .user-presence .status-indicator::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #fff;
+            border-radius: 50%;
+        }
+
+        .action-trigger-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .menu-action-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .menu-action-btn:hover {
+            background-color: var(--card-hover);
+            color: var(--text-main);
+        }
+
+        .conversations-scroll-deck {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .conversation-card {
+            display: flex;
+            align-items: center;
+            padding: 14px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            background-color: transparent;
+            transition: background-color 0.2s;
+        }
+
+        .conversation-card:hover {
+            background-color: var(--panel-bg);
+        }
+
+        .conversation-card.active {
+            background-color: #161616;
+        }
+
+        .card-avatar-frame {
+            width: 42px;
+            height: 42px;
+            background-color: #1a1a1a;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 15px;
+            margin-right: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-meta-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card-meta-details h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-meta-details p {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Messaging Deck Panel Layout */
+        .messaging-deck {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+        }
+
+        .deck-top-bar {
+            height: 64px;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .target-identity {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .target-identity::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+        }
+
+        .deck-top-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .deck-utility-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+
+        .deck-utility-btn:hover {
+            color: var(--text-main);
+        }
+
+        .message-history-viewport {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 450px;
+        }
+
+        .chat-row.incoming {
+            align-self: flex-start;
+        }
+.chat-row.outgoing {
+align-self: flex-end;
+align-items: flex-end;
+}
+.bubble-block {
+padding: 12px 16px;
+border-radius: 12px;
+font-size: 14px;
+line-height: 1.5;
+word-break: break-word;
+}
+.chat-row.incoming .bubble-block {
+background-color: #161616;
+color: var(--text-main);
+border-bottom-left-radius: 4px;
+}
+.chat-row.outgoing .bubble-block {
+background-color: #ffffff;
+color: #000000;
+border-bottom-right-radius: 4px;
+}
+.bubble-timestamp {
+font-size: 11px;
+color: var(--text-muted);
+margin-top: 4px;
+padding: 0 4px;
+}
+.workspace-input-dock {
+padding: 24px;
+background-color: var(--bg-dark);
+}
+.input-dock-form {
+display: flex;
+align-items: center;
+background-color: #121212;
+border: 1px solid var(--border-color);
+border-radius: 24px;
+padding: 4px 8px 4px 16px;
+}
+.utility-attachment-btn {
+background: none;
+border: none;
+color: var(--text-muted);
+font-size: 20px;
+cursor: pointer;
+margin-right: 12px;
+display: flex;
+align-items: center;
+}
+.input-dock-form input {
+flex: 1;
+background: none;
+border: none;
+color: white;
+padding: 10px 0;
+font-size: 14px;
+outline: none;
+}
+.dispatch-message-btn {
+width: 32px;
+height: 32px;
+background-color: #ffffff;
+border: none;
+border-radius: 50%;
+color: #000000;
+cursor: pointer;
+display: flex;
+justify-content: center;
+align-items: center;
+font-size: 14px;
+}
 
 
-    <!-- PAGE 2: THE COMMUNICATIONS DASHBOARD HUB (TEXTING, DISCORD SOCIAL WORKSPACE) -->
-    <div id="page-hub" class="page-view overflow-hidden">
-        
-        <!-- SIDEBAR TIER 1: CHANNELS & MATRIX APPS -->
-        <nav class="w-[76px] bg-[#05070e] flex flex-col items-center py-4 space-y-3 border-r border-slate-950/50 shrink-0">
-            <button onclick="routeHubTab('dashboard')" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-lg shadow-indigo-600/20 transition-all group relative">
-                👥
-                <span class="absolute left-20 bg-slate-950 text-[10px] px-2 py-1 rounded hidden group-hover:block font-bold tracking-wider z-50 border border-slate-800">DASHBOARD</span>
-            </button>
-            <div class="w-8 h-[1px] bg-slate-900 rounded"></div>
-            <div id="dm-avatar-bubbles" class="flex flex-col space-y-3 w-full items-center overflow-y-auto">
-                <!-- Direct Message Profile Icons Inject Here -->
-            </div>
-        </nav>
+vox
+a quiet line, kept open.
+Log in
+Sign up
+Enter
 
-        <!-- SIDEBAR TIER 2: CHAT ROSTER & PROFILE CONTROLS -->
-        <aside class="w-60 bg-[#0a0e1a] flex flex-col border-r border-slate-950/40 shrink-0">
-            <div class="p-4 border-b border-slate-950/40 flex items-center justify-between">
-                <span class="text-xs font-black tracking-widest text-slate-400 uppercase">Connect App</span>
-                <span class="text-[10px] bg-indigo-950 text-indigo-400 border border-indigo-900 px-2 py-0.5 rounded-md font-bold" id="my-tag">@tag</span>
-            </div>
-            
-            <!-- DM Channels Directory Listing -->
-            <div class="flex-1 overflow-y-auto p-2 space-y-1">
-                <button onclick="routeHubTab('dashboard')" class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-slate-900/60 font-medium text-xs transition">
-                    <span>👥</span> <span>Friends Dashboard</span>
-                </button>
-                
-                <div class="pt-4 px-3 flex items-center justify-between">
-                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Direct Messages</span>
-                </div>
-                <div id="sidebar-text-channels" class="space-y-0.5">
-                    <!-- Text channels list rendering -->
-                </div>
-            </div>
+vox
+caddy
 
-            <!-- Foot Profile Deck -->
-            <div class="p-3 bg-[#070a13] border-t border-slate-950/40 flex items-center justify-between">
-                <div class="flex items-center space-x-2 truncate">
-                    <div class="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-indigo-400" id="my-avatar-char">?</div>
-                    <span class="text-xs font-bold text-slate-300 truncate" id="my-profile-name">User</span>
-                </div>
-                <button onclick="logoutSession()" class="text-slate-500 hover:text-red-400 text-xs p-1 transition">✕</button>
-            </div>
-        </aside>
-
-        <!-- MAIN WINDOW SYSTEM AREA -->
-        <section class="flex-1 bg-[#080b14] flex flex-col relative overflow-hidden">
-            
-            <!-- SUB-PANEL A: FRIENDS NETWORKING AREA -->
-            <div id="hub-view-dashboard" class="absolute inset-0 flex flex-col bg-[#080b14] transition-all">
-                <header class="h-14 border-b border-slate-950/40 px-6 flex items-center justify-between shrink-0 bg-[#0a0e1a]/40 backdrop-blur">
-                    <div class="flex items-center space-x-4">
-                        <span class="text-slate-300 font-bold text-sm">👥 Friends Manager</span>
-                        <div class="h-4 w-[1px] bg-slate-800"></div>
-                        <button onclick="toggleFriendsFilter('online')" id="f-tab-online" class="text-xs font-bold px-3 py-1.5 rounded-lg text-slate-200 bg-slate-800">Online</button>
-                        <button onclick="toggleFriendsFilter('all')" id="f-tab-all" class="text-xs font-medium px-3 py-1.5 rounded-lg text-slate-400 hover:bg-slate-900">All Nodes</button>
-                    </div>
-                    <button onclick="openAddFriendModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-bold px-3 py-1.5 rounded-lg transition text-emerald-50">
-                        + Add Companion
-                    </button>
-                </header>
-
-                <!-- Dynamic Network Lists Canvas -->
-                <div class="flex-1 overflow-y-auto p-6 space-y-6">
-                    <!-- Invisible Request Modular Wrapper -->
-                    <div id="add-friend-box" class="hidden p-4 bg-[#0a0e1a] border border-slate-800 rounded-2xl max-w-md space-y-2">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Synchronize Friend Signature</h4>
-                        <div class="flex gap-2">
-                            <input type="text" id="add-friend-input" placeholder="Enter target username account..." class="flex-1 bg-[#060811] px-3 py-2 text-xs rounded-lg border border-slate-800 text-white focus:outline-none focus:border-indigo-500">
-                            <button onclick="submitFriendLink()" class="bg-indigo-600 hover:bg-indigo-500 text-xs font-bold px-4 rounded-lg transition">Link Connection</button>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2">
-                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block" id="friends-count-lbl">Verified Active Targets (0)</span>
-                        <div id="friends-grid-list" class="space-y-1"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SUB-PANEL B: ISOLATED CHAT VIEW WINDOW -->
-            <div id="hub-view-chat" class="absolute inset-0 flex flex-col bg-[#080b14] translate-x-full transition-all duration-200">
-                <header class="h-14 border-b border-slate-950/40 px-6 flex items-center justify-between shrink-0 bg-[#0a0e1a]/40 backdrop-blur">
-                    <div class="flex items-center space-x-2">
-                        <span class="text-slate-600 font-bold">@</span>
-                        <span id="chat-active-user-title" class="font-bold text-sm text-slate-200">Username</span>
-                    </div>
-                    
-                    <!-- Call Launcher Button Controls -->
-                    <div class="flex items-center space-x-2">
-📹 Enter Call Room
++ New conversation
++ New group
+daniel.malvaso
 
 
-SEND
 
 
-Live WebRTC Video Tunnel
 
 
-Connected Peer Session: ...
-
-Your Device Stream
+↑
 
 
-Remote Peer Feed
 
-
-Terminate Pipeline Connection
-
-
-// Paste your Firebase Config Object credentials here
-const firebaseConfig = {
-apiKey: "YOUR_API_KEY",
-authDomain: "YOUR_PROJECT_firebaseapp.com",
-databaseURL: "https://YOUR_PROJECT_firebaseio.com",
-projectId: "YOUR_PROJECT_ID",
-storageBucket: "YOUR_PROJECT_appspot.com",
-messagingSenderId: "YOUR_SENDER_ID",
-appId: "YOUR_APP_ID"
+let currentAuthMode = 'login';
+let targetChatPeer = 'daniel.malvaso';
+let globalUserSession = '';
+let userConversationsArray = [
+{ id: 'daniel.malvaso', name: 'daniel.malvaso', lastMsg: 'yoo try cal in math', initial: 'D' },
+{ id: 'dhyan.syam', name: 'dhyan.syam', lastMsg: 'yoo', initial: 'D' },
+{ id: 'oliver', name: 'Oliver', lastMsg: 'hi', initial: 'O' }
+];
+window.onload = function() {
+renderDynamicAuthFields();
+const session = localStorage.getItem('vox_user_session');
+if(session) {
+globalUserSession = session;
+loadApplicationLayout();
+}
 };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-let myUsername = "";
-let targetFriend = "";
-let localStream = null;
-let peerConnection = null;
-let chatRoomRef = null;
-let friendsList = [];
-const iceServers = { iceServers: [{ urls: 'stun:google.com' }] };
-// Global Page Routing State Machine
-function switchViewPage(pageId) {
-document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-page'));
-document.getElementById(pageId).classList.add('active-page');
+function switchAuthTab(mode) {
+currentAuthMode = mode;
+document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+document.getElementById('submit-auth-action').innerText = mode === 'login' ? 'Enter' : 'Create account';
+renderDynamicAuthFields();
 }
-function routeHubTab(tabName) {
-const pDash = document.getElementById('hub-view-dashboard');
-const pChat = document.getElementById('hub-view-chat');
-if(tabName === 'dashboard') {
-pChat.classList.add('translate-x-full');
-} else if(tabName === 'chat') {
-pChat.classList.remove('translate-x-full');
-}
-}
-function loginUserAndRoute() {
-const rawInput = document.getElementById('username-input').value.trim();
-if (!rawInput) return alert("Verify database identifier is not null.");
-myUsername = rawInput.toLowerCase().replace(/[^a-z0-9]/g, "");
-document.getElementById('my-tag').innerText = @${myUsername};
-document.getElementById('my-profile-name').innerText = myUsername;
-document.getElementById('my-avatar-char').innerText = myUsername.charAt(0).toUpperCase();
-// Route from page-start directly into dashboard hub view page layout
-switchViewPage('page-hub');
-// Establish presence triggers
-db.ref(users/${myUsername}).set({ online: true, lastSeen: Date.now() });
-db.ref(users/${myUsername}).onDisconnect().set({ online: false, lastSeen: Date.now() });
-syncFriendsNetwork();
-listenForIncomingCalls();
-}
-function openAddFriendModal() {
-const el = document.getElementById('add-friend-box');
-el.classList.toggle('hidden');
-}
-function toggleFriendsFilter(filter) {
-document.getElementById('f-tab-online').className = text-xs font-medium px-3 py-1.5 rounded-lg ${filter === 'online' ? 'text-slate-200 bg-slate-800' : 'text-slate-400 hover:bg-slate-900'};
-document.getElementById('f-tab-all').className = text-xs font-medium px-3 py-1.5 rounded-lg ${filter === 'all' ? 'text-slate-200 bg-slate-800' : 'text-slate-400 hover:bg-slate-900'};
-renderFriendsDisplay(filter);
-}
-function submitFriendLink() {
-const inputVal = document.getElementById('add-friend-input').value.trim().toLowerCase();
-if (!inputVal || inputVal === myUsername) return alert("Invalid targeting identity mapping parameters.");
-db.ref(users/${inputVal}).once('value', snapshot => {
-if(!snapshot.exists()) return alert("Identity not registered in network directory rules.");
-db.ref(users/${myUsername}/friends/${inputVal}).set(true);
-db.ref(users/${inputVal}/friends/${myUsername}).set(true);
-document.getElementById('add-friend-input').value = "";
-document.getElementById('add-friend-box').classList.add('hidden');
-alert("Matrix sync successful. Companion node unlocked!");
-});
-}
-function syncFriendsNetwork() {
-db.ref(users/${myUsername}/friends).on('value', snapshot => {
-friendsList = [];
-const keys = snapshot.val() ? Object.keys(snapshot.val()) : [];
-if(keys.length === 0) { renderFriendsDisplay('online'); return; }
-let cnt = 0;
-keys.forEach(fName => {
-db.ref(users/${fName}).once('value', fSnap => {
-if(fSnap.exists()) {
-friendsList.push({ name: fName, online: fSnap.val().online || false });
-}
-cnt++;
-if(cnt === keys.length) {
-renderFriendsDisplay('online');
-updateSidebarChannelStructures();
-}
-});
-});
-});
-}
-function renderFriendsDisplay(filter) {
-const targetGrid = document.getElementById('friends-grid-list');
-targetGrid.innerHTML = "";
-const items = friendsList.filter(f => filter === 'all' || f.online);
-document.getElementById('friends-count-lbl').innerText = Verified Active Targets (${items.length});
-if(items.length === 0) {
-targetGrid.innerHTML = <div class="text-xs text-slate-600 italic py-2">No functional records detected matching criteria.</div>;
-return;
-}
-items.forEach(friend => {
-const layer = document.createElement('div');
-layer.className = "flex items-center justify-between p-3.5 bg-[#0a0e1a]/40 hover:bg-[#0a0e1a] border border-slate-900/60 rounded-xl cursor-pointer group transition";
-layer.setAttribute('onclick', openDirectTextChat('${friend.name}'));
-layer.innerHTML = <div class="flex items-center space-x-3"> <div class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center font-bold text-xs text-indigo-400 relative"> ${friend.name.charAt(0).toUpperCase()} <span class="absolute bottom-0 right-0 w-2 h-2 rounded-full ${friend.online ? 'bg-emerald-500' : 'bg-slate-600'}"></span> </div> <div> <span class="block text-xs font-bold text-slate-200">${friend.name}</span> <span class="block text-[10px] text-slate-500 font-medium">${friend.online ? 'Pipeline Online' : 'Standby Mode'}</span> </div> </div> <button class="bg-[#05070e] text-slate-400 border border-slate-800 p-2 rounded-xl opacity-0 group-hover:opacity-100 transition text-xs">💬 Open Text</button>;
-targetGrid.appendChild(layer);
-});
-}
-function updateSidebarChannelStructures() {
-const chBox = document.getElementById('sidebar-text-channels');
-const iconBubbles = document.getElementById('dm-avatar-bubbles');
-chBox.innerHTML = ""; iconBubbles.innerHTML = "";
-if(friendsList.length === 0) {
-chBox.innerHTML = <div class="text-[10px] text-slate-600 p-3 italic">Empty Node Directory</div>;
-return;
-}
-friendsList.forEach(friend => {
-const rowBtn = document.createElement('button');
-rowBtn.className = "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-[#111726]/50 hover:text-slate-200 text-xs font-medium transition truncate";
-rowBtn.setAttribute('onclick', openDirectTextChat('${friend.name}'));
-rowBtn.innerHTML = <span class="truncate"># ${friend.name}</span><span class="w-1.5 h-1.5 rounded-full ${friend.online ? 'bg-emerald-500':'bg-transparent'}"></span>;
-chBox.appendChild(rowBtn);
-const bubble = document.createElement('button');
-bubble.className = "w-12 h-12 rounded-full bg-[#0a0e1a] border border-slate-800 hover:border-indigo-500 text-xs font-bold transition-all text-slate-300 relative flex items-center justify-center shrink-0 hover:rounded-2xl";
-bubble.setAttribute('onclick', openDirectTextChat('${friend.name}'));
-bubble.innerHTML = ${friend.name.substring(0,2).toUpperCase()}<span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-slate-950 ${friend.online ? 'bg-emerald-500':'bg-slate-600'}"></span>;
-iconBubbles.appendChild(bubble);
-});
-}
-function openDirectTextChat(friendTag) {
-targetFriend = friendTag;
-document.getElementById('chat-active-user-title').innerText = targetFriend;
-routeHubTab('chat');
-const uid = [myUsername, targetFriend].sort().join("to");
-chatRoomRef = db.ref(chats/${uid});
-chatRoomRef.off();
-document.getElementById('messages-stream-box').innerHTML = "";
-chatRoomRef.on('child_added', snap => {
-const pack = snap.val();
-appendMsgLine(pack.sender, pack.text);
-});
-}
-function dispatchTextMessage() {
-const input = document.getElementById('message-input');
-const msg = input.value.trim();
-if(!msg || !chatRoomRef) return;
-chatRoomRef.push({ sender: myUsername, text: msg, timestamp: Date.now() });
-input.value = "";
-}
-function appendMsgLine(sender, text) {
-const box = document.getElementById('messages-stream-box');
-const isMe = sender === myUsername;
-const div = document.createElement('div');
-div.className = flex w-full ${isMe ? 'justify-end':'justify-start'};
-div.innerHTML = `
-
-${isMe ? 'You' : sender}
-${text}
+function renderDynamicAuthFields() {
+const target = document.getElementById('dynamic-fields-target');
+if(currentAuthMode === 'login') {
+target.innerHTML = `
+Email
+Password
+; } else { target.innerHTML = 
+Display name
+Email
+Password
 `;
-box.appendChild(div);
-box.scrollTop = box.scrollHeight;
 }
-/* HARD ISOLATED VIDEO AUDIO ENGINE LAUNCHER (PAGE 3 NAVIGATION) */
-async function runMediaChannels() {
-localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-document.getElementById('local-video').srcObject = localStream;
 }
-async function triggerCallPageLaunch() {
-if(!targetFriend) return;
-document.getElementById('call-peer-identity').innerText = @${targetFriend};
-// Swap view out entirely to Page 3
-switchViewPage('page-call');
-await runMediaChannels();
-peerConnection = new RTCPeerConnection(iceServers);
-localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-peerConnection.ontrack = ev => {
-document.getElementById('remote-video').srcObject = ev.streams[0];
-};
-const sig = db.ref(calls/${targetFriend});
-peerConnection.onicecandidate = e => {
-if(e.candidate) sig.child('candidates').push(e.candidate.toJSON());
-};
-const offer = await peerConnection.createOffer();
-await peerConnection.setLocalDescription(offer);
-await sig.set({ offer: { type: offer.type, sdp: offer.sdp }, caller: myUsername });
-sig.child('answer').on('value', async snap => {
-if(snap.exists() && peerConnection.signalingState === "have-local-offer") {
-await peerConnection.setRemoteDescription(new RTCSessionDescription(snap.val()));
-}
-});
-}
-function listenForIncomingCalls() {
-db.ref(calls/${myUsername}).on('value', async snap => {
-const payload = snap.val();
-if(payload && payload.offer && !peerConnection) {
-if(confirm(Accept continuous remote spatial video stream routing from @${payload.caller}?)) {
-targetFriend = payload.caller;
-document.getElementById('call-peer-identity').innerText = @${targetFriend};
-switchViewPage('page-call');
-await runMediaChannels();
-peerConnection = new RTCPeerConnection(iceServers);
-localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-peerConnection.ontrack = e => {
-document.getElementById('remote-video').srcObject = e.streams[0];
-};
-peerConnection.onicecandidate = e => {
-if(e.candidate) db.ref(calls/${myUsername}/candidates).push(e.candidate.toJSON());
-};
-await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.offer));
-const answer = await peerConnection.createAnswer();
-await peerConnection.setLocalDescription(answer);
-await db.ref(calls/${myUsername}/child/answer).set({ type: answer.type, sdp: answer.sdp });
-db.ref(calls/${targetFriend}/candidates).on('child_added', cSnap => {
-peerConnection.addIceCandidate(new RTCIceCandidate(cSnap.val()));
-});
+function processAuthSubmission() {
+const emailInput = document.getElementById('auth-email').value.trim();
+if(!emailInput) return alert('Please complete the authentication form.');
+if(currentAuthMode === 'signup') {
+const nameInput = document.getElementById('auth-name').value.trim();
+globalUserSession = nameInput || emailInput.split('@')[0];
 } else {
-terminateCallPipeline();
+globalUserSession = emailInput.split('@')[0];
 }
+localStorage.setItem('vox_user_session', globalUserSession);
+loadApplicationLayout();
 }
+function loadApplicationLayout() {
+document.getElementById('auth-screen').style.display = 'none';
+document.getElementById('app-layout').style.display = 'flex';
+document.getElementById('current-user-display').innerText = globalUserSession;
+loadStoredDeckState();
+renderConversationsDeck();
+renderChatHistoryLogs();
+}
+function renderConversationsDeck() {
+const container = document.getElementById('channels-list-container');
+container.innerHTML = '';
+userConversationsArray.forEach(item => {
+const isActive = item.id === targetChatPeer ? 'active' : '';
+container.innerHTML += `
+
+${item.initial}
+
+${item.name}
+${item.lastMsg}
+`;
 });
 }
-function terminateCallPipeline() {
-// Re-route user back to chat panel
-switchViewPage('page-hub');
-routeHubTab('chat');
-if(peerConnection) { peerConnection.close(); peerConnection = null; }
-if(localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-document.getElementById('local-video').srcObject = null;
-document.getElementById('remote-video').srcObject = null;
-db.ref(calls/${myUsername}).remove();
-if(targetFriend) db.ref(calls/${targetFriend}).remove();
+function setActiveTargetPeer(id) {
+targetChatPeer = id;
+document.getElementById('active-conversation-title').innerText = id;
+renderConversationsDeck();
+renderChatHistoryLogs();
 }
-function logoutSession() {
-db.ref(users/${myUsername}).set({ online: false, lastSeen: Date.now() });
-location.reload();
+function addNewConversationChannel() {
+const name = prompt("Enter friend's display name or identifier:");
+if(!name) return;
+const cleanId = name.toLowerCase().replace(/\s+/g, '.');
+const initial = name.charAt(0).toUpperCase();
+userConversationsArray.unshift({
+id: cleanId,
+name: name,
+lastMsg: 'No messages yet',
+initial: initial
+});
+saveCurrentDeckState();
+renderConversationsDeck();
+setActiveTargetPeer(cleanId);
 }
-
-
+function dispatchMessagePayload() {
+const input = document.getElementById('chat-input-element');
+const content = input.value.trim();
+if(!content) return;
+const storageKey = vox_log_${targetChatPeer};
+let chatLogs = JSON.parse(localStorage.getItem(storageKey)) || [];
+const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+chatLogs.push({ sender: 'me', text: content, time: timestamp });
+localStorage.setItem(storageKey, JSON.stringify(chatLogs));
+// Sync visual preview data nodes
+const matchedNode = userConversationsArray.find(c => c.id === targetChatPeer);
+if(matchedNode) matchedNode.lastMsg = content;
+input.value = '';
+saveCurrentDeckState();
+renderConversationsDeck();
+renderChatHistoryLogs();
+}
+function renderChatHistoryLogs() {
+const container = document.getElementById('messages-render-viewport');
+const storageKey = vox_log_${targetChatPeer};
+let chatLogs = JSON.parse(localStorage.getItem(storageKey)) || [];
+if(chatLogs.length === 0) {
+// Load screenshot context messages if it's the target user profile path match
+if(targetChatPeer === 'daniel.malvaso') {
+chatLogs = [
+{ sender: 'them', text: 'hi', time: '12:13 PM' },
+{ sender: 'me', text: 'hi', time: '12:15 PM' },
+{ sender: 'me', text: 'yoo try cal in math', time: '12:15 PM' },
+{ sender: 'them', text: 'whats good lil git', time: '12:15 PM' }
+];
+localStorage.setItem(storageKey, JSON.stringify(chatLogs));
+}
+}
+container.innerHTML = '';
+chatLogs.forEach(chat => {
+const directionClass = chat.sender === 'me' ? 'outgoing' : 'incoming';
+container.innerHTML += <div class="chat-row ${directionClass}"> <div class="bubble-block">${chat.text}</div> <div class="bubble-timestamp">${chat.time}</div> </div>;
+});
+container.scrollTop = container.scrollHeight;
+}
+function captureInputReturn(e) {
+if(e.key === 'Enter') dispatchMessagePayload();
+}
+function saveCurrentDeckState() {
+localStorage.setItem('vox_channels_cache', JSON.stringify(userConversationsArray));
+}
+function loadStoredDeckState() {
+const stored = localStorage.getItem('vox_channels_cache');
+if(stored) userConversationsArray = JSON.parse(stored);
+}
