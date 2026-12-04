@@ -31,7 +31,7 @@
             overflow: hidden;
         }
 
-        /* --- AUTHENTICATION CARDS CONTROLS --- */
+        /* --- AUTHENTICATION OVERLAY PANELS --- */
         #auth-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -99,6 +99,7 @@
             font-weight: 600;
             cursor: pointer;
             padding-bottom: 8px;
+            outline: none;
         }
 
         .tab-btn.active {
@@ -143,7 +144,7 @@
             margin-top: 12px;
         }
 
-        /* --- CORE APPLICATION CHANNELS LAYOUT --- */
+        /* --- CHANNELS WORKSPACE GRID LAYOUT --- */
         #app-layout {
             display: none;
             width: 100vw;
@@ -389,8 +390,8 @@
         .bubble-timestamp {
             font-size: 11px;
             color: var(--text-muted);
-            margin-top: 4px;
-        }
+margin-top: 4px;
+}
 .workspace-input-dock {
 padding: 24px;
 background-color: var(--bg-dark);
@@ -498,7 +499,7 @@ Password
 }
 function processAuthSubmission() {
 const emailInput = document.getElementById('auth-email').value.trim();
-if(!emailInput) return alert('Please complete the form.');
+if(!emailInput) return alert('Please complete the login form entries.');
 if(currentAuthMode === 'signup') {
 const nameInput = document.getElementById('auth-name').value.trim();
 globalUserSession = nameInput || emailInput.split('@')[0];
