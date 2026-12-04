@@ -70,7 +70,7 @@
         }
 
         .input-group {
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             text-align: left;
         }
 
@@ -80,13 +80,13 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .input-group input {
             width: 100%;
-            padding: 12px 16px;
-            background: rgba(0,0,0,0.3);
+            padding: 14px 16px;
+            background: rgba(0,0,0,0.4);
             border: 1px solid var(--panel-border);
             border-radius: 12px;
             color: white;
@@ -117,7 +117,7 @@
 
         .auth-toggle-link {
             display: inline-block;
-            margin-top: 16px;
+            margin-top: 20px;
             color: var(--accent-hover);
             font-size: 14px;
             text-decoration: none;
@@ -185,7 +185,10 @@
             border-radius: 10px;
             color: white;
             font-size: 13px;
+            outline: none;
         }
+
+        .search-wrapper input:focus { border-color: var(--accent-primary); }
 
         .add-friend-btn {
             background: var(--panel-bg);
@@ -194,6 +197,9 @@
             padding: 0 12px;
             border-radius: 10px;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .add-friend-btn:hover { background: rgba(255,255,255,0.1); }
 
@@ -342,13 +348,14 @@
             background: var(--accent-primary);
             border: none;
             padding: 0 24px;
-            border-radius: 14px;
-            color: white;
-            cursor: pointer;
-            font-weight: 600;
-        }
-        .send-btn:hover { background: var(--accent-hover); }
-    </style>
+border-radius: 14px;
+color: white;
+cursor: pointer;
+font-weight: 600;
+}
+.send-btn:hover { background: var(--accent-hover); }
+
+
 Vybe.
 @user
 
@@ -365,6 +372,7 @@ Send
 let currentActiveUser = "Jordan Hayes";
 let localUserHandle = "";
 let isLoginMode = false;
+// Base network contacts
 let networkContacts = [
 { name: "Jordan Hayes", status: "Active Now", initial: "JH" },
 { name: "Alex Morgan", status: "Away", initial: "AM" }
@@ -498,5 +506,4 @@ function loadStoredNetworkState() {
 const stored = localStorage.getItem('vybe_contacts');
 if(stored) networkContacts = JSON.parse(stored);
 }
-
 
