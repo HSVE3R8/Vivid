@@ -33,7 +33,7 @@
             overflow: hidden;
         }
 
-        /* --- AUTHENTICATION WALL CONTROLS --- */
+        /* --- AUTHENTICATION CARDS --- */
         #auth-screen {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -125,7 +125,7 @@
         }
         .auth-toggle-link:hover { text-decoration: underline; }
 
-        /* --- DESKTOP APP MAIN LAYOUT --- */
+        /* --- DESKTOP CORE APPLICATION FRAMEWORK --- */
         #app-layout {
             display: flex;
             width: 100vw;
@@ -135,7 +135,6 @@
             transition: opacity 0.5s ease;
         }
 
-        /* Sidebar Panel */
         .sidebar {
             width: 320px;
             background: rgba(255, 255, 255, 0.01);
@@ -251,7 +250,6 @@
         .contact-details h4 { font-size: 14px; font-weight: 600; }
         .contact-details p { font-size: 12px; color: var(--text-muted); }
 
-        /* Main Core Interface Panel */
         .main-deck {
             flex: 1;
             display: flex;
@@ -290,7 +288,6 @@
         .call-btn.video:hover { border-color: var(--accent-video); color: var(--accent-video); }
         .call-btn.audio:hover { border-color: var(--accent-phone); color: var(--accent-phone); }
 
-        /* Chat Core Interface & Auto-Saver Feed */
         .chat-history-viewport {
             flex: 1;
             overflow-y: auto;
@@ -348,10 +345,10 @@
             background: var(--accent-primary);
             border: none;
             padding: 0 24px;
-border-radius: 14px;
-color: white;
-cursor: pointer;
-font-weight: 600;
+            border-radius: 14px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
 }
 .send-btn:hover { background: var(--accent-hover); }
 
@@ -413,13 +410,12 @@ renderAuthCard();
 function handleAuthSubmit() {
 const input = document.getElementById('username-input').value.trim();
 if(!input) return alert("Please specify a valid username.");
-if (isLoginMode) {
 let registeredUsers = JSON.parse(localStorage.getItem('vybe_registered_directory')) || [];
+if (isLoginMode) {
 if (!registeredUsers.includes(input) && input !== "admin") {
 if(!confirm("Username not found locally. Access using this handle anyway?")) return;
 }
 } else {
-let registeredUsers = JSON.parse(localStorage.getItem('vybe_registered_directory')) || [];
 if(!registeredUsers.includes(input)) {
 registeredUsers.push(input);
 localStorage.setItem('vybe_registered_directory', JSON.stringify(registeredUsers));
@@ -506,6 +502,3 @@ const stored = localStorage.getItem('vybe_contacts');
 if(stored) networkContacts = JSON.parse(stored);
 }
 
-
-
-        
